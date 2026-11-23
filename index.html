@@ -469,10 +469,10 @@ html.a11y-still .swipe-hint svg{animation:none}
             <p class="or" id="bit-title">או לשלם כבר עכשיו בביט</p>
             <button class="btn btn-bit" type="button" id="bit-btn" aria-controls="bit-steps" aria-expanded="false" aria-label="לתשלום מהיר בביט">לתשלום מהיר עם <span class="bit-logo" aria-hidden="true">bit</span></button>
             <div class="bit-steps" id="bit-steps" hidden role="status">
-              <p id="bit-copied">מספר הטלפון <b dir="ltr" class="nw">055-570-7177</b> הועתק.</p>
+              <p id="bit-copied">מספר הטלפון <b dir="ltr" class="nw">054-466-3681</b> הועתק.</p>
               <ol>
                 <li>פותחים את אפליקציית ביט ובוחרים "העברה".</li>
-                <li>מדביקים את המספר <b dir="ltr" class="nw">055-570-7177</b>.</li>
+                <li>מדביקים את המספר <b dir="ltr" class="nw">054-466-3681</b>.</li>
                 <li>מעבירים <b>149 ₪</b> ומוסיפים בהערה את השם המלא.</li>
               </ol>
             </div>
@@ -593,8 +593,8 @@ html.a11y-still .swipe-hint svg{animation:none}
   var b=document.getElementById('bit-btn'),s=document.getElementById('bit-steps'),c=document.getElementById('bit-copied');
   b.addEventListener('click',function(){
     s.hidden=false;b.setAttribute('aria-expanded','true');
-    var num='0555707177';
-    function fail(){c.innerHTML='העבירו לטלפון <b dir="ltr" class="nw">055-570-7177</b>:';}
+    var num='0544663681';
+    function fail(){c.innerHTML='העבירו לטלפון <b dir="ltr" class="nw">054-466-3681</b>:';}
     try{navigator.clipboard.writeText(num).then(function(){},fail);}catch(e){fail();}
   });
 })();
