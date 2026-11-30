@@ -28,20 +28,23 @@
   </header>
   <div id="sync" class="sync" hidden></div>
 
-  <form id="login" class="gate" hidden>
-    <h1>כניסה לצוות</h1>
-    <p>מקלידים את קוד הצוות פעם אחת, והטלפון זוכר.</p>
-    <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="קוד הצוות" aria-label="קוד הצוות">
-    <button class="big">כניסה</button>
-    <p class="err" id="loginErr" hidden></p>
-  </form>
-
   <div id="who" class="gate" hidden>
     <h1>מי אתה?</h1>
     <div class="people" id="people"></div>
   </div>
 
+  <form id="login" class="gate" hidden>
+    <h1 id="hello">שלום</h1>
+    <p>מקלידים את הקוד פעם אחת, והטלפון זוכר.</p>
+    <input id="code" type="password" autocomplete="current-password" placeholder="קוד" aria-label="קוד">
+    <button class="big">כניסה</button>
+    <button type="button" class="link" id="back">זה לא אני</button>
+    <p class="err" id="loginErr" hidden></p>
+  </form>
+
+  <div id="pushbar" class="pushbar" hidden></div>
   <div id="board" hidden></div>
+  <section id="money" class="money" hidden></section>
   <p class="note" id="demo" hidden>מצב הדגמה: עדיין לא מחובר לבסיס הנתונים, המשימות נשמרות רק בטלפון הזה.</p>
 </div>
 <script src="config.js"></script>

@@ -30,3 +30,6 @@ create policy "team write" on public.tasks for all    to authenticated using (tr
 
 -- עדכון חי בין הטלפונים.
 alter publication supabase_realtime add table public.tasks;
+
+-- 30.11: נוספו members (משתמש לכל שותף), finance (הכנסות/הוצאות), push_subs ופונקציית push (Edge Function) עם טריגר על tasks.
+-- הסכמה המלאה נמצאת ב-Supabase (migrations: create_tasks, members_finance_push).
