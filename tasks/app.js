@@ -197,8 +197,8 @@ function renderBoard() {
         ${shown.length ? "" : `<div class="empty">${mine.length ? "הכל בוצע" : "אין משימות"}</div>`}
         ${shown.map(t => `<div class="r ${t.status === 2 ? "done" : ""}">
           <div class="tt"><div class="tcol"><input value="${esc(t.title)}" data-e="${esc(t.id)}" aria-label="משימה" maxlength="300">
-            ${t.tag || t.notes ? `<div class="tmeta">${t.tag ? `<span class="tag">${esc(t.tag)}</span>` : ""}${t.notes ? `<span class="nprev">${esc(t.notes.split("\n")[0].slice(0, 60))}</span>` : ""}</div>` : ""}</div>
-            <button class="more ${t.notes ? "has" : ""}" data-open="${esc(t.id)}" aria-label="פרטים, תגית והערה">⋯</button></div>
+            ${t.tag || t.notes || progress(t) || (t.files || []).length ? `<div class="tmeta">${t.tag ? `<span class="tag">${esc(t.tag)}</span>` : ""}${progress(t) ? `<span class="cnt">☑ ${progress(t)}</span>` : ""}${(t.files || []).length ? `<span class="cnt">📎 ${t.files.length}</span>` : ""}${t.notes ? `<span class="nprev">${esc(t.notes.split("\n")[0].slice(0, 60))}</span>` : ""}</div>` : ""}</div>
+            <button class="more ${t.notes || (t.checklist || []).length || (t.files || []).length ? "has" : ""}" data-open="${esc(t.id)}" aria-label="פרטים, תגית והערה">⋯</button></div>
           <div class="st"><button data-s="${esc(t.id)}" style="background:${ST[t.status][1]};color:${ST[t.status][2]}">${ST[t.status][0]}</button></div>
           <div class="dt ${late(t) ? "late" : ""}">${when(t.due)}<input type="date" data-d="${esc(t.id)}" value="${esc(t.due || "")}" aria-label="תאריך יעד"></div>
         </div>`).join("")}
@@ -214,39 +214,60 @@ function renderFeed() {
     ${data.activity.length > 5 ? `<button class="fmore" data-feedmore>${ui.feedAll ? "פחות" : "עוד"}</button>` : ""}</div>`;
 }
 
+const ym = ts => iso(ts).slice(0, 7);
+const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const monthName = k => MONTHS[+k.slice(5) - 1] + " " + k.slice(0, 4);
+const tagOptions = () => [...new Set([...allTags(), ...data.finance.map(f => f.tag).filter(Boolean)])].sort();
 function renderMoney() {
-  const fin = data.finance;
+  const months = [...new Set([ym(new Date()), ...data.finance.map(f => ym(f.created_at))])].sort().reverse();
+  if (!ui.month || (ui.month !== "all" && !months.includes(ui.month))) ui.month = ym(new Date());
+  const fin = data.finance.filter(f => ui.month === "all" || ym(f.created_at) === ui.month);
+  const sum = rows => rows.reduce((s, f) => s + Number(f.amount), 0);
   const col = (kind, label) => {
     const rows = fin.filter(f => f.kind === kind);
-    const total = rows.reduce((s, f) => s + Number(f.amount), 0);
     return `<div class="mcol ${kind}">
-      <div class="mh"><h3>${label}</h3><b>${money(total)}</b><button class="plus" data-plus="${kind}" aria-label="הוספת ${label}">+</button></div>
+      <div class="mh"><h3>${label}</h3><b>${money(sum(rows))}</b><button class="plus" data-plus="${kind}" aria-label="הוספת ${label}">+</button></div>
       <form class="madd" data-m="${kind}" ${ui.adding === kind ? "" : "hidden"}>
         <input name="t" placeholder="על מה" maxlength="200" aria-label="על מה" required>
         <input name="a" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="סכום" aria-label="סכום" required>
+        <input name="g" list="ftags" placeholder="לקוח (לא חובה)" maxlength="40" aria-label="לקוח">
         <button>שמירה</button>
       </form>
-      <div class="mlist">${rows.length ? rows.map(f => `<div class="mrow"><span class="mt">${esc(f.title)}<small>${esc(f.created_by || "")} · ${esc(new Date(f.created_at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }))}</small></span><span class="ma">${money(f.amount)}</span><button class="x" data-fx="${esc(f.id)}" aria-label="מחיקה">×</button></div>`).join("") : `<div class="mempty">עדיין אין ${label}</div>`}</div>
+      <div class="mlist">${rows.length ? rows.map(f => `<div class="mrow"><span class="mt">${esc(f.title)}<small>${f.tag ? `<span class="tag">${esc(f.tag)}</span> ` : ""}${esc(f.created_by || "")} · ${esc(new Date(f.created_at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }))}</small></span><span class="ma">${money(f.amount)}</span><button class="x" data-fx="${esc(f.id)}" aria-label="מחיקה">×</button></div>`).join("") : `<div class="mempty">אין ${label} ${ui.month === "all" ? "" : "בחודש הזה"}</div>`}</div>
     </div>`;
   };
-  const tin = fin.filter(f => f.kind === "in").reduce((s, f) => s + Number(f.amount), 0);
-  const tout = fin.filter(f => f.kind === "out").reduce((s, f) => s + Number(f.amount), 0);
-  $("money").innerHTML = `<div class="mtop"><h2>הכנסות והוצאות</h2><span class="net ${tin - tout < 0 ? "neg" : ""}">מאזן: ${money(tin - tout)}</span></div>
-    <div class="mgrid">${col("in", "הכנסות")}${col("out", "הוצאות")}</div>`;
+  const tin = sum(fin.filter(f => f.kind === "in")), tout = sum(fin.filter(f => f.kind === "out"));
+  const byTag = {};
+  for (const f of fin.filter(f => f.kind === "in" && f.tag)) byTag[f.tag] = (byTag[f.tag] || 0) + Number(f.amount);
+  const tagRows = Object.entries(byTag).sort((a, b) => b[1] - a[1]);
+  const top = tagRows.length ? tagRows[0][1] : 0;
+  $("money").innerHTML = `<div class="mtop"><h2>הכנסות והוצאות</h2>
+      <select id="month" aria-label="חודש"><option value="all" ${ui.month === "all" ? "selected" : ""}>כל הזמן</option>${months.map(k => `<option value="${k}" ${k === ui.month ? "selected" : ""}>${monthName(k)}</option>`).join("")}</select>
+      <span class="net ${tin - tout < 0 ? "neg" : ""}">מאזן: ${money(tin - tout)}</span></div>
+    <datalist id="ftags">${tagOptions().map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <div class="mgrid">${col("in", "הכנסות")}${col("out", "הוצאות")}</div>
+    ${tagRows.length ? `<div class="bytag"><h3>הכנסות לפי לקוח</h3>${tagRows.map(([k, v]) => `<div class="bt"><span>${esc(k)}</span><i style="--w:${Math.max(4, Math.round(v / top * 100))}%"></i><b>${money(v)}</b></div>`).join("")}</div>` : ""}`;
   if (ui.adding) document.querySelector(`[data-m="${ui.adding}"] input`)?.focus();
 }
 
-/* ---------- task details sheet: tag, note, owner ---------- */
+/* ---------- task details sheet: tag, note, owner, checklist, files ---------- */
+let sheetTask = null;
+const progress = t => { const c = t.checklist || []; return c.length ? c.filter(x => x.done).length + "/" + c.length : ""; };
 function openSheet(t) {
+  sheetTask = t;
   const s = $("sheet");
   s.innerHTML = `<form class="sbox" id="sform" data-id="${esc(t.id)}">
     <h3>${esc(t.title)}</h3>
+    <div class="sec"><span class="lbl">צ'קליסט</span><div id="scl"></div>
+      <div class="cladd"><input id="clnew" placeholder="+ שלב חדש" maxlength="200" enterkeyhint="done" aria-label="שלב חדש"><button type="button" data-cladd>הוספה</button></div></div>
+    <div class="sec"><span class="lbl">קבצים</span><div id="sfiles"></div>
+      ${DEMO ? `<p class="smeta">העלאת קבצים לא זמינה במצב הדגמה.</p>` : `<label class="upl">+ צירוף קובץ או תמונה<input type="file" id="fup" multiple hidden></label>`}</div>
     <label>תגית (לקוח או פרויקט)
       <input name="tag" list="taglist" value="${esc(t.tag || "")}" maxlength="40" placeholder="למשל LA MANO">
-      <datalist id="taglist">${allTags().map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+      <datalist id="taglist">${tagOptions().map(x => `<option value="${esc(x)}">`).join("")}</datalist>
     </label>
     <label>הערה
-      <textarea name="notes" rows="5" maxlength="2000" placeholder="פרטים, קישור, טלפון...">${esc(t.notes || "")}</textarea>
+      <textarea name="notes" rows="4" maxlength="2000" placeholder="פרטים, קישור, טלפון...">${esc(t.notes || "")}</textarea>
     </label>
     <label>אחראי
       <select name="owner">${USERS.map(u => `<option ${u.name === t.owner ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>
@@ -255,8 +276,61 @@ function openSheet(t) {
     <div class="sbtn"><button class="big">שמירה</button><button type="button" class="ghost" data-close>ביטול</button></div>
   </form>`;
   s.hidden = false;
+  renderChecklist(); renderFiles();
 }
-const closeSheet = () => { $("sheet").hidden = true; $("sheet").innerHTML = ""; };
+function renderChecklist() {
+  const t = sheetTask; if (!t) return;
+  $("scl").innerHTML = (t.checklist || []).map((c, i) => `<div class="cl ${c.done ? "done" : ""}"><button type="button" class="ck" data-ck="${i}" aria-label="סימון">${c.done ? "✓" : ""}</button><span>${esc(c.t)}</span><button type="button" class="x" data-clx="${i}" aria-label="מחיקת שלב">×</button></div>`).join("");
+}
+async function renderFiles() {
+  const t = sheetTask; if (!t) return;
+  const files = t.files || [];
+  $("sfiles").innerHTML = files.map((f, i) => `<div class="fl"><a id="fl${i}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a><button type="button" class="x" data-flx="${i}" aria-label="מחיקת קובץ">×</button></div>`).join("");
+  if (DEMO || !files.length) return;
+  const { data: urls } = await sb.storage.from("files").createSignedUrls(files.map(f => f.path), 3600);
+  (urls || []).forEach((u, i) => { const a = $("fl" + i); if (a && u.signedUrl) a.href = u.signedUrl; });
+}
+function saveChecklist() {
+  const t = sheetTask; renderChecklist();
+  act(() => db.update("tasks", t.id, { checklist: t.checklist }));
+}
+function addCheck() {
+  const inp = $("clnew"), v = inp.value.trim();
+  if (!v || !sheetTask) return;
+  sheetTask.checklist = [...(sheetTask.checklist || []), { t: v, done: false }];
+  inp.value = ""; inp.focus();
+  saveChecklist();
+}
+async function uploadFiles(list) {
+  const t = sheetTask; if (!t || !list.length) return;
+  const label = document.querySelector(".upl");
+  label.firstChild.textContent = "מעלה...";
+  try {
+    const added = [];
+    for (const file of list) {
+      const ext = (file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [""])[0].toLowerCase();
+      const path = `${t.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}${ext}`;
+      const { error } = await sb.storage.from("files").upload(path, file, { contentType: file.type || undefined });
+      if (error) throw error;
+      added.push({ name: file.name.slice(0, 120), path });
+    }
+    t.files = [...(t.files || []), ...added];
+    await db.update("tasks", t.id, { files: t.files });
+    render();
+  } catch (e) {
+    console.error(e); alert("ההעלאה נכשלה. קובץ עד 25MB.");
+  }
+  if (label.isConnected) label.firstChild.textContent = "+ צירוף קובץ או תמונה";
+  renderFiles();
+}
+async function removeFile(i) {
+  const t = sheetTask, f = t.files[i];
+  t.files = t.files.filter((_, j) => j !== i);
+  renderFiles();
+  await act(() => db.update("tasks", t.id, { files: t.files }));
+  if (!DEMO) sb.storage.from("files").remove([f.path]);
+}
+const closeSheet = () => { sheetTask = null; $("sheet").hidden = true; $("sheet").innerHTML = ""; };
 
 /* ---------- push notifications ---------- */
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -347,6 +421,10 @@ document.addEventListener("click", e => {
   else if (el = q("[data-plus]")) { ui.adding = ui.adding === el.dataset.plus ? null : el.dataset.plus; renderMoney(); }
   else if (q("[data-evadd]")) { ui.evAdd = !ui.evAdd; renderCal(); if (ui.evAdd) document.querySelector("#evform input")?.focus(); }
   else if (q("[data-feedmore]")) { ui.feedAll = !ui.feedAll; renderFeed(); }
+  else if (el = q("[data-ck]")) { const c = sheetTask.checklist[+el.dataset.ck]; c.done = !c.done; saveChecklist(); }
+  else if (el = q("[data-clx]")) { sheetTask.checklist = sheetTask.checklist.filter((_, i) => i !== +el.dataset.clx); saveChecklist(); }
+  else if (q("[data-cladd]")) addCheck();
+  else if (el = q("[data-flx]")) twoTap(el, "מחק?", () => removeFile(+el.dataset.flx));
   else if (el = q("[data-fx]")) twoTap(el, "מחק?", () => act(() => db.remove("finance", el.dataset.fx)));
   else if (el = q("[data-evx]")) twoTap(el, "מחק?", () => act(() => db.remove("events", el.dataset.evx)));
 });
@@ -373,7 +451,7 @@ document.addEventListener("submit", e => {
     const title = f.t.value.trim(), amount = Math.round(parseFloat(f.a.value) * 100) / 100;
     if (!title || !(amount > 0)) return;
     ui.adding = null;
-    return act(() => db.add("finance", { kind: f.dataset.m, title, amount, created_by: me }));
+    return act(() => db.add("finance", { kind: f.dataset.m, title, amount, tag: f.g.value.trim() || null, created_by: me }));
   }
   const owner = f.dataset.a;
   if (!owner) return;
@@ -386,6 +464,8 @@ document.addEventListener("submit", e => {
 
 document.addEventListener("change", e => {
   const el = e.target;
+  if (el.id === "month") { ui.month = el.value; return renderMoney(); }
+  if (el.id === "fup") return uploadFiles([...el.files]);
   if (el.dataset.e) {
     const t = findTask(el.dataset.e), title = el.value.trim();
     if (!t) return;
@@ -399,7 +479,10 @@ document.addEventListener("change", e => {
     act(() => db.update("tasks", t.id, { due: t.due }));
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeMenu(); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeSheet(); closeMenu(); }
+  if (e.key === "Enter" && e.target.id === "clnew") { e.preventDefault(); addCheck(); }
+});
 
 /* ---------- sign in / out ---------- */
 async function login() {
