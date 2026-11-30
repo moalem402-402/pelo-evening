@@ -18,4 +18,4 @@
 - אייפון: פותחים ב-Safari, שיתוף > "הוסף למסך הבית".
 - אנדרואיד: פותחים ב-Chrome, תפריט > "התקן אפליקציה".
 
-כתובת: https://pelo-tasks.netlify.app (Netlify, מקושר לענף הזה עם base = tasks).
+כתובת: Cloudflare Pages (pelo-tasks.pages.dev), מקושר לענף הזה, Build output directory = tasks. Netlify הושהה בגלל קרדיטים.
