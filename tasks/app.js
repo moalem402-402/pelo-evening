@@ -136,7 +136,7 @@ async function act(fn) {
 }
 
 /* ---------- screens ---------- */
-const APP_PARTS = ["tabs", "me", "cal", "tagbar", "viewbar", "feed", "money"];
+const APP_PARTS = ["tabs", "wa", "me", "cal", "tagbar", "viewbar", "feed", "money"];
 function show(screen) {
   for (const id of ["who", "login", "board"]) $(id).hidden = id !== screen;
   const inApp = screen === "board";

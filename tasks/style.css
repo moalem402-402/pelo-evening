@@ -268,3 +268,5 @@ header img{height:38px}
 .tp>div{flex:1;display:flex;flex-direction:column}
 .sbox select{appearance:auto}
 @media(max-width:560px){.tabs button{padding:6px 8px;font-size:14px}.kan{grid-template-columns:repeat(3,82vw)}.mc{min-height:46px}}
+.wa{width:38px;height:38px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;flex:none}
+.wa svg{width:22px;height:22px}
