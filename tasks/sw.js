@@ -1,5 +1,5 @@
 // מאפשר התקנה למסך הבית ופתיחה מהירה. תמיד מנסה קודם את הרשת, כדי שעדכונים יגיעו מיד.
-const CACHE = "pelo-tasks-v5";
+const CACHE = "pelo-tasks-v6";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "vendor/supabase.js", "icons/logo.png", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
