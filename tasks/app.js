@@ -142,7 +142,7 @@ function show(screen) {
   const inApp = screen === "board";
   for (const id of APP_PARTS) $(id).hidden = !inApp;
   $("demo").hidden = !DEMO || !inApp;
-  if (!inApp) $("pushbar").hidden = true;
+  if (!inApp) pushHide();
 }
 function renderWho() {
   $("people").innerHTML = USERS.map(u => `<button data-pick="${esc(u.name)}" style="--c:${u.color}">${av(u.name, "pav")}<span>${esc(u.name)}</span></button>`).join("");
@@ -511,15 +511,24 @@ const closeSheet = () => { sheetTask = null; $("sheet").hidden = true; $("sheet"
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
-const pushMsg = (html, btn) => { const bar = $("pushbar"); bar.innerHTML = `<span>${html}</span>` + (btn ? `<button id="pushOn">${btn}</button>` : ""); bar.hidden = false; };
+let popLater = (() => { try { return localStorage.getItem("pelo-pop-seen") === "1"; } catch { return false; } })();
+const pushMsg = (html, btn) => {
+  const bar = $("pushbar"), pop = $("pushpop");
+  const body = `<span>${html}</span>` + (btn ? `<button id="pushOn">${btn}</button>` : "");
+  if (!popLater) {
+    pop.innerHTML = `<div class="pp"><div class="ppi">🔔</div><h2>להפעיל התראות</h2><div class="ppb">${body}</div><button class="link" id="popLater">אחר כך</button></div>`;
+    pop.hidden = false; bar.hidden = true;
+  } else { pop.hidden = true; bar.innerHTML = body; bar.hidden = false; }
+};
+const pushHide = () => { $("pushbar").hidden = true; $("pushpop").hidden = true; };
 const DENIED = isIOS
   ? `🔕 ההתראות חסומות. פותחים <b>הגדרות ← התראות ← PELO BOARD</b> ומדליקים, ואז חוזרים לאפליקציה.`
   : `🔕 ההתראות חסומות בדפדפן. לוחצים על המנעול ליד הכתובת ← הרשאות ← התראות ← לאפשר, ואז מרעננים.`;
 async function pushState() {
   const bar = $("pushbar");
-  if (DEMO || !me) { bar.hidden = true; return; }
+  if (DEMO || !me) { pushHide(); return; }
   if (isIOS && !standalone) {
-    pushMsg(`🔔 <b>להפעלת התראות באייפון:</b><ol><li>לוחצים על כפתור השיתוף למטה (ריבוע עם חץ)</li><li>"הוסף למסך הבית"</li><li>סוגרים את ספארי ופותחים את <b>PELO BOARD</b> מהאייקון</li><li>לוחצים "הפעלת התראות"</li></ol>`);
+    pushMsg(`באייפון זה עובד רק מהאייקון במסך הבית:<ol><li>לוחצים על כפתור השיתוף למטה (ריבוע עם חץ)</li><li>"הוסף למסך הבית"</li><li>סוגרים את ספארי ופותחים את <b>PELO BOARD</b> מהאייקון</li><li>לוחצים "הפעלת התראות"</li></ol>`);
     return;
   }
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
@@ -531,9 +540,9 @@ async function pushState() {
   const sub = reg && await reg.pushManager.getSubscription();
   if (sub && Notification.permission === "granted") {
     const err = await saveSub(sub);
-    if (!err) { bar.hidden = true; return; }
+    if (!err) { pushHide(); return; }
   }
-  pushMsg("🔔 <b>התראות כבויות.</b> בלי זה לא תדע כשנותנים לך משימה.", "הפעלת התראות");
+  pushMsg("בלי זה לא תדע כשנותנים לך משימה או מגיבים לך. לחיצה אחת ואישור.", "הפעלת התראות");
 }
 function swReady() {
   return Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 8000))]);
@@ -557,8 +566,8 @@ async function enablePush() {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(CFG.VAPID_PUBLIC) });
     const err = await saveSub(sub);
     if (err) throw new Error("שמירה נכשלה: " + (err.message || err.code));
-    pushMsg("התראות הופעלו ✓");
-    setTimeout(() => { $("pushbar").hidden = true; }, 2500);
+    pushMsg("התראות הופעלו ✓ מעכשיו תקבל התראה כשנותנים לך משימה.");
+    setTimeout(pushHide, 2500);
   } catch (e) {
     console.error(e);
     pushMsg(`לא הצלחתי להפעיל התראות <small>(${esc(String(e && e.message || e))})</small>. באייפון: למחוק את האייקון, להוסיף שוב למסך הבית ולנסות מהאייקון.`, "לנסות שוב");
@@ -608,6 +617,7 @@ document.addEventListener("click", e => {
     else { el.dataset.sure = "1"; el.textContent = "יציאה?"; el.classList.add("wide"); setTimeout(() => { delete el.dataset.sure; el.classList.remove("wide"); render(); }, 3000); }
   }
   else if (q("#pushOn")) enablePush();
+  else if (q("#popLater") || e.target.id === "pushpop") { popLater = true; try { localStorage.setItem("pelo-pop-seen", "1"); } catch {} pushState().catch(() => {}); }
   else if (el = q("[data-f]")) { ui.f = el.dataset.f; saveUi(); render(); }
   else if (el = q("[data-tag]")) { ui.tag = el.dataset.tag || null; render(); }
   else if (el = q("[data-g]")) { const g = el.dataset.g; ui.closed[g] = !ui.closed[g]; saveUi(); render(); }

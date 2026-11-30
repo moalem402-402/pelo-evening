@@ -274,3 +274,12 @@ header img{height:38px}
 .pushbar ol{margin:6px 0 0;padding-inline-start:22px}
 .pushbar small{opacity:.7}
 .pushbar button{font-size:16px;padding:10px 18px}
+.pushpop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.pushpop[hidden]{display:none}
+.pp{background:#1d1d1d;border:2px solid var(--gold);border-radius:18px;padding:26px 22px 14px;max-width:380px;width:100%;text-align:center;color:var(--ink);font-size:17px;line-height:1.55}
+.pp .ppi{font-size:46px;line-height:1}
+.pp h2{font-family:Karantina,sans-serif;color:var(--gold);font-size:40px;margin:6px 0 8px;font-weight:700}
+.pp .ppb{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.pp ol{text-align:right;margin:8px 0 0;padding-inline-start:22px}
+.pp #pushOn{background:var(--gold);color:#141414;font-weight:700;font-size:20px;border-radius:12px;padding:14px}
+.pp #popLater{margin-top:10px;opacity:.7;font-size:15px;background:none;color:var(--ink)}
