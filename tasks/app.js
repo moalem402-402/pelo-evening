@@ -175,7 +175,7 @@ async function login() {
   const code = $("code").value.trim();
   $("loginErr").hidden = true;
   if (!code) return;
-  const { error } = await sb.auth.signInWithPassword({ email: CFG.TEAM_EMAIL, password: code });
+  const { error } = await sb.auth.signInWithPassword({ email: CFG.TEAM_EMAIL, password: "pelo-team:" + code.toLowerCase() });
   if (error) { $("loginErr").textContent = "הקוד לא נכון. נסו שוב."; $("loginErr").hidden = false; return; }
   me ? startBoard() : renderWho();
 }

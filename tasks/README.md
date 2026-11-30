@@ -10,7 +10,7 @@
 ## הקמה (פעם אחת)
 1. ב-Supabase פותחים פרויקט חדש (חינמי).
 2. SQL Editor: מריצים את `schema.sql`.
-3. Authentication > Users > Add user: מייל צוות (למשל team@pelo…) וסיסמה = קוד הצוות. לסמן Auto Confirm.
+3. Authentication > Users > Add user: מייל צוות (למשל team@pelo…) וסיסמה = `pelo-team:` ואחריו קוד הצוות באותיות קטנות (כך גם קוד קצר עובר את מינימום 6 התווים של Supabase). לסמן Auto Confirm.
 4. Authentication > Providers > Email: לכבות "Allow new users to sign up", כדי שאף אחד אחר לא יוכל להירשם.
 5. Project Settings > API: מעתיקים את Project URL ואת ה-anon key ל-`config.js`, ואת מייל הצוות ל-`TEAM_EMAIL`.
 
