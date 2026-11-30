@@ -7,7 +7,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 [hidden]{display:none!important}
 .wrap{max-width:900px;margin:0 auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));padding-top:max(16px,env(safe-area-inset-top,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-header img{height:46px}
+header img{height:54px}
 .hr{display:flex;align-items:center;gap:8px}
 .tabs{display:flex;background:var(--row);border:1px solid var(--line);border-radius:10px;padding:3px}
 .tabs button{padding:7px 14px;border-radius:8px;color:var(--mute);font-size:15px}

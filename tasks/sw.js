@@ -1,5 +1,5 @@
 // מאפשר התקנה למסך הבית ופתיחה מהירה. תמיד מנסה קודם את הרשת, כדי שעדכונים יגיעו מיד.
-const CACHE = "pelo-tasks-v7";
+const CACHE = "pelo-tasks-v8";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "vendor/supabase.js", "icons/logo.png", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.title || "PELO משימות", {
+  e.waitUntil(self.registration.showNotification(d.title || "PELO BOARD", {
     body: d.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", lang: "he", dir: "rtl"
   }));
 });
