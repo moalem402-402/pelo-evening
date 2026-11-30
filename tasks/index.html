@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PELO משימות</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PELO משימות">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icons/logo.png" alt="PELO BUSINESS">
+    <div class="hr">
+      <div class="tabs" id="tabs" hidden><button data-f="open" class="on">פתוחות</button><button data-f="all">הכל</button></div>
+      <button class="me" id="me" hidden></button>
+    </div>
+  </header>
+  <div id="sync" class="sync" hidden></div>
+
+  <form id="login" class="gate" hidden>
+    <h1>כניסה לצוות</h1>
+    <p>מקלידים את קוד הצוות פעם אחת, והטלפון זוכר.</p>
+    <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="קוד הצוות" aria-label="קוד הצוות">
+    <button class="big">כניסה</button>
+    <p class="err" id="loginErr" hidden></p>
+  </form>
+
+  <div id="who" class="gate" hidden>
+    <h1>מי אתה?</h1>
+    <div class="people" id="people"></div>
+  </div>
+
+  <div id="board" hidden></div>
+  <p class="note" id="demo" hidden>מצב הדגמה: עדיין לא מחובר לבסיס הנתונים, המשימות נשמרות רק בטלפון הזה.</p>
+</div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
