@@ -511,7 +511,8 @@ const closeSheet = () => { sheetTask = null; $("sheet").hidden = true; $("sheet"
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
-let popLater = (() => { try { return localStorage.getItem("pelo-pop-seen") === "1"; } catch { return false; } })();
+let popLater = false;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && popLater) { popLater = false; pushState().catch(() => {}); } });
 const pushMsg = (html, btn) => {
   const bar = $("pushbar"), pop = $("pushpop");
   const body = `<span>${html}</span>` + (btn ? `<button id="pushOn">${btn}</button>` : "");
@@ -617,7 +618,7 @@ document.addEventListener("click", e => {
     else { el.dataset.sure = "1"; el.textContent = "יציאה?"; el.classList.add("wide"); setTimeout(() => { delete el.dataset.sure; el.classList.remove("wide"); render(); }, 3000); }
   }
   else if (q("#pushOn")) enablePush();
-  else if (q("#popLater") || e.target.id === "pushpop") { popLater = true; try { localStorage.setItem("pelo-pop-seen", "1"); } catch {} pushState().catch(() => {}); }
+  else if (q("#popLater") || e.target.id === "pushpop") { popLater = true; pushState().catch(() => {}); }
   else if (el = q("[data-f]")) { ui.f = el.dataset.f; saveUi(); render(); }
   else if (el = q("[data-tag]")) { ui.tag = el.dataset.tag || null; render(); }
   else if (el = q("[data-g]")) { const g = el.dataset.g; ui.closed[g] = !ui.closed[g]; saveUi(); render(); }
