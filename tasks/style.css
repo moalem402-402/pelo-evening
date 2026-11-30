@@ -95,3 +95,11 @@ header img{height:38px}
 .x.sure{color:var(--late);font-size:13px;width:auto}
 .mempty{color:var(--mute);padding:12px;font-size:15px}
 @media(max-width:640px){.mgrid{grid-template-columns:1fr}.madd{grid-template-columns:minmax(0,1fr) 84px}.madd button{grid-column:1/-1;padding:10px}}
+
+.people button{display:flex;align-items:center;gap:16px;text-align:right}
+.pav{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--c);flex:none}
+.gav{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--c);flex:none;align-self:center}
+.mav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.me{overflow:hidden;padding:0;border:2px solid var(--gold)}
+.me.wide{border-color:var(--late)}
+.ph{display:grid;place-items:center;background:#2a2a27;color:var(--c,var(--gold));font:700 24px/1 Karantina,sans-serif}

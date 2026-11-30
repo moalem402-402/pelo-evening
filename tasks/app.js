@@ -26,6 +26,8 @@ const when = d => {
   const z = new Date(d + "T00:00");
   return z.getDate() + "." + (z.getMonth() + 1);
 };
+const userOf = n => USERS.find(u => u.name === n) || {};
+const av = (n, cls = "av") => { const u = userOf(n); return u.photo ? `<img class="${cls}" src="${esc(u.photo)}" alt="">` : `<span class="${cls} ph">${esc((n || "?")[0])}</span>`; };
 const money = n => "₪" + Number(n || 0).toLocaleString("he-IL", { maximumFractionDigits: 2 });
 
 let ui = ls.get("pelo-ui", { f: "open", closed: {} });
@@ -101,7 +103,7 @@ function show(screen) {
   if (!inApp) $("pushbar").hidden = true;
 }
 function renderWho() {
-  $("people").innerHTML = USERS.map(u => `<button data-pick="${esc(u.name)}" style="--c:${u.color}">${esc(u.name)}</button>`).join("");
+  $("people").innerHTML = USERS.map(u => `<button data-pick="${esc(u.name)}" style="--c:${u.color}">${av(u.name, "pav")}<span>${esc(u.name)}</span></button>`).join("");
   show("who");
 }
 function renderLogin() {
@@ -115,7 +117,7 @@ function renderLogin() {
 function render() {
   if ($("board").hidden) return;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.f === ui.f));
-  $("me").textContent = me ? me[0] : "?";
+  if (!$("me").dataset.sure) $("me").innerHTML = av(me, "mav");
   $("me").title = me ? "מחובר כ" + me + ". לחיצה ליציאה" : "";
   const order = [...USERS.filter(u => u.name === me), ...USERS.filter(u => u.name !== me)];
   $("board").innerHTML = order.map(({ name: p, color: c }) => {
@@ -124,7 +126,7 @@ function render() {
       .sort((a, b) => a.status - b.status || String(a.due || "9").localeCompare(String(b.due || "9")));
     const open = mine.filter(t => t.status !== 2).length;
     return `<section class="grp ${ui.closed[p] ? "closed" : ""}" style="--c:${c}">
-      <button class="gh" data-g="${esc(p)}"><i>▾</i><h2>${esc(p)}${p === me ? ' <small>(אני)</small>' : ""}</h2><span>${open} פתוחות</span></button>
+      <button class="gh" data-g="${esc(p)}"><i>▾</i>${av(p, "gav")}<h2>${esc(p)}${p === me ? ' <small>(אני)</small>' : ""}</h2><span>${open} פתוחות</span></button>
       <div class="box">
         <div class="r h"><div>משימה</div><div>סטטוס</div><div style="justify-content:center">עד</div></div>
         ${shown.length ? "" : `<div class="empty">${mine.length ? "הכל בוצע" : "אין משימות"}</div>`}
