@@ -511,37 +511,57 @@ const closeSheet = () => { sheetTask = null; $("sheet").hidden = true; $("sheet"
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const pushMsg = (html, btn) => { const bar = $("pushbar"); bar.innerHTML = `<span>${html}</span>` + (btn ? `<button id="pushOn">${btn}</button>` : ""); bar.hidden = false; };
+const DENIED = isIOS
+  ? `🔕 ההתראות חסומות. פותחים <b>הגדרות ← התראות ← PELO BOARD</b> ומדליקים, ואז חוזרים לאפליקציה.`
+  : `🔕 ההתראות חסומות בדפדפן. לוחצים על המנעול ליד הכתובת ← הרשאות ← התראות ← לאפשר, ואז מרעננים.`;
 async function pushState() {
   const bar = $("pushbar");
   if (DEMO || !me) { bar.hidden = true; return; }
   if (isIOS && !standalone) {
-    bar.innerHTML = `כדי לקבל התראות באייפון: <b>שיתוף ← הוסף למסך הבית</b>, ואז לפתוח את האפליקציה משם.`;
-    bar.hidden = false; return;
+    pushMsg(`🔔 <b>להפעלת התראות באייפון:</b><ol><li>לוחצים על כפתור השיתוף למטה (ריבוע עם חץ)</li><li>"הוסף למסך הבית"</li><li>סוגרים את ספארי ופותחים את <b>PELO BOARD</b> מהאייקון</li><li>לוחצים "הפעלת התראות"</li></ol>`);
+    return;
   }
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) { bar.hidden = true; return; }
-  if (Notification.permission === "denied") { bar.hidden = true; return; }
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
-  if (sub && Notification.permission === "granted") { saveSub(sub); bar.hidden = true; return; }
-  bar.innerHTML = `<span>לקבל התראה כשמישהו נותן לך משימה?</span><button id="pushOn">הפעלת התראות</button>`;
-  bar.hidden = false;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    pushMsg(isIOS ? "צריך iOS 16.4 ומעלה כדי לקבל התראות. מעדכנים את האייפון ומנסים שוב." : "הדפדפן הזה לא תומך בהתראות. עדיף לפתוח בכרום.");
+    return;
+  }
+  if (Notification.permission === "denied") { pushMsg(DENIED); return; }
+  const reg = await swReady();
+  const sub = reg && await reg.pushManager.getSubscription();
+  if (sub && Notification.permission === "granted") {
+    const err = await saveSub(sub);
+    if (!err) { bar.hidden = true; return; }
+  }
+  pushMsg("🔔 <b>התראות כבויות.</b> בלי זה לא תדע כשנותנים לך משימה.", "הפעלת התראות");
+}
+function swReady() {
+  return Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 8000))]);
 }
 async function saveSub(sub) {
   const j = sub.toJSON();
-  await sb.from("push_subs").upsert({ endpoint: j.endpoint, person: me, p256dh: j.keys.p256dh, auth: j.keys.auth });
+  const { error } = await sb.from("push_subs").upsert({ endpoint: j.endpoint, person: me, p256dh: j.keys.p256dh, auth: j.keys.auth });
+  if (error) console.error(error);
+  return error;
 }
 async function enablePush() {
+  const btn = $("pushOn"); if (btn) { btn.disabled = true; btn.textContent = "רגע..."; }
   try {
     const perm = await Notification.requestPermission();
-    if (perm !== "granted") { $("pushbar").hidden = true; return; }
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(CFG.VAPID_PUBLIC) });
-    await saveSub(sub);
-    $("pushbar").innerHTML = "התראות הופעלו ✓";
+    if (perm === "denied") { pushMsg(DENIED); return; }
+    if (perm !== "granted") { pushMsg("לא אישרת את ההתראות. אפשר לנסות שוב.", "הפעלת התראות"); return; }
+    let reg = await swReady();
+    if (!reg) { await navigator.serviceWorker.register("sw.js"); reg = await swReady(); }
+    if (!reg) throw new Error("service worker לא עלה");
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(CFG.VAPID_PUBLIC) });
+    const err = await saveSub(sub);
+    if (err) throw new Error("שמירה נכשלה: " + (err.message || err.code));
+    pushMsg("התראות הופעלו ✓");
     setTimeout(() => { $("pushbar").hidden = true; }, 2500);
   } catch (e) {
     console.error(e);
-    $("pushbar").innerHTML = "לא הצלחתי להפעיל התראות בטלפון הזה.";
+    pushMsg(`לא הצלחתי להפעיל התראות <small>(${esc(String(e && e.message || e))})</small>. באייפון: למחוק את האייקון, להוסיף שוב למסך הבית ולנסות מהאייקון.`, "לנסות שוב");
   }
 }
 
