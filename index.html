@@ -518,7 +518,7 @@ html.a11y-still .swipe-hint svg{animation:none}
         <p><b>הזכויות שלך.</b> אפשר לבקש לעיין בפרטים, לתקן אותם או למחוק אותם, בפנייה למספר 055-570-7177.</p>
       </div></details>
     </div>
-    <p class="contact">שאלות על הערב? <a href="tel:+972555707177" dir="ltr">055-570-7177</a> · <a href="https://wa.me/972555707177" target="_blank" rel="noopener">וואטסאפ</a></p>
+    <p class="contact">שאלות על הערב? <a href="tel:+972555707177" dir="ltr">055-570-7177</a> · <a href="https://wa.me/972544663681" target="_blank" rel="noopener">וואטסאפ</a></p>
   </section>
 </main>
 <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-amber" href="#register" tabindex="-1">אני רוצה לשריין מקום</a></div>
@@ -558,7 +558,7 @@ html.a11y-still .swipe-hint svg{animation:none}
     if(miss.length){err.textContent='חסר: '+miss.join(', ')+'.';err.hidden=false;return;}
     err.hidden=true;
     var msg='היי, אני רוצה לשריין מקום לערב החשיפה של PELO BUSINESS (14.12)\nשם: '+n.value.trim()+'\nטלפון: '+p.value.trim()+'\nמייל: '+em.value.trim()+(a.value.trim()?'\nגיל: '+a.value.trim():'')+'\n'+(sh.value==='has'?'יש לי מספרה':'עדיין אין לי מספרה');
-    var wa='https://wa.me/972555707177?text='+encodeURIComponent(msg);
+    var wa='https://wa.me/972544663681?text='+encodeURIComponent(msg);
     try{localStorage.setItem('pelo-reg',JSON.stringify({n:n.value.trim(),wa:wa}));}catch(_){}
     showDone(n.value.trim(),wa);
     window.location.href=wa;
@@ -642,7 +642,7 @@ function showDone(name,wa){
   var f=document.getElementById('reg'),d=document.getElementById('done');if(!d)return;
   f.hidden=true;d.hidden=false;
   document.getElementById('done-title').textContent=name?('קיבלנו, '+name.split(' ')[0]+'!'):'קיבלנו!';
-  document.getElementById('done-wa').href=wa||'https://wa.me/972555707177';
+  document.getElementById('done-wa').href=wa||'https://wa.me/972544663681';
   var c=document.getElementById('cal-btn');if(c){var dc=document.getElementById('done-cal');dc.href=c.href;if(!c.target)dc.removeAttribute('target');}
   try{d.focus({preventScroll:true});}catch(_){}
 }
