@@ -126,6 +126,7 @@ function done(slot){
   g.searchParams.set('action','TEMPLATE');g.searchParams.set('text',TITLE);
   g.searchParams.set('dates',stamp(slot,0)+'/'+stamp(slot,1));g.searchParams.set('ctz','Asia/Jerusalem');
   g.searchParams.set('location',LOC);g.searchParams.set('details',DETAILS);
+  g.searchParams.set('add','moalem402@gmail.com,s2yishai@gmail.com');
   $('gcal').href=g.toString();
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PELO BUSINESS//HE','BEGIN:VEVENT','UID:'+token+'@pelo','DTSTAMP:'+stamp(slot,0)+'Z',
     'DTSTART;TZID=Asia/Jerusalem:'+stamp(slot,0),'DTEND;TZID=Asia/Jerusalem:'+stamp(slot,1),'SUMMARY:'+TITLE,'LOCATION:'+LOC.replace(/,/g,'\\,'),'DESCRIPTION:'+DETAILS.replace(/,/g,'\\,'),
