@@ -41,7 +41,7 @@ async function load(){
   data.forEach(s=>{
     const mon=s.slot.startsWith('2026-12-28'), dn=mon?'יום שני 28.12':'יום שלישי 29.12';
     if(dn!==last){L.insertAdjacentHTML('beforeend',`<div class="day">${dn}</div>`);last=dn}
-    const t=s.slot.split('T')[1], end=pad(+t.slice(0,2)+1)+':00';
+    const t=s.slot.split('T')[1], end=s.end||(pad(+t.slice(0,2)+1)+':00');
     let st,btn;
     if(s.name){st=`<span class="st bk">${s.name} שריין</span>`;btn=`<button data-a="cancel">ביטול שריון</button>`}
     else if(s.blocked){st=`<span class="st bl">חסום</span>`;btn=`<button data-a="free">לשחרר</button>`}

@@ -83,7 +83,7 @@ h1 span{color:var(--g);display:block;font-size:76px}
     <div class="kick">פגישת המשך</div>
     <h1>היי<span id="nm"></span></h1>
     <p class="lead">עברנו על השיחה שלנו, ובנינו לך <b>מסלול שמותאם אישית רק לך</b>.<br>נשמח לשבת איתך ולהציג אותו.</p>
-    <div class="meta"><span class="chip">שעה אחת</span><span class="chip">פנים מול פנים</span><span class="chip">PELO, רמת השרון</span></div>
+    <div class="meta"><span class="chip">פגישה אישית</span><span class="chip">פנים מול פנים</span><span class="chip">PELO, רמת השרון</span></div>
     <div id="slots"></div>
     <div class="err" id="err"></div>
   </section>
@@ -114,6 +114,8 @@ const DETAILS='פגישת המשך עם ישי וצוות PELO BUSINESS: נצי�
 let state=null;
 function show(id){['loading','pick','done','bad'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
 function pad(n){return String(n).padStart(2,'0')}
+function endOf(slot){const o=state&&state.slots&&state.slots.find(x=>x.slot===slot);if(o&&o.end)return o.end;const t=slot.split('T')[1];return pad(+t.slice(0,2)+1)+':'+t.slice(3)}
+function stampAt(slot,hm){return slot.split('T')[0].replace(/-/g,'')+'T'+hm.replace(':','')+'00'}
 function stamp(s,addH){const [d,t]=s.split('T');let [h,m]=t.split(':').map(Number);h+=addH;return d.replace(/-/g,'')+'T'+pad(h)+pad(m)+'00'}
 function dayName(s){return s.startsWith('2026-12-28')?'יום שני, 28.12':'יום שלישי, 29.12'}
 async function load(){
@@ -129,7 +131,7 @@ function render(){
   state.slots.forEach((s,i)=>{
     const dn=dayName(s.slot);
     if(dn!==last){const h=document.createElement('div');h.className='day';const mon=s.slot.startsWith('2026-12-28');h.innerHTML=`<div class="ic"><b>${mon?28:29}</b><i>DEC</i></div><div class="nm">${mon?'יום שני':'יום שלישי'}<small>${mon?'צהריים':'ערב'} · דצמבר</small></div>`;box.appendChild(h);last=dn}
-    const t=s.slot.split('T')[1], end=pad(+t.slice(0,2)+1)+':00';
+    const t=s.slot.split('T')[1], end=endOf(s.slot);
     const b=document.createElement('button'); b.className='slot'+(s.taken?' taken':'')+(state.mine===s.slot?' mine':'');
     b.disabled=s.taken;
     b.style.animationDelay=(i*70)+'ms';
@@ -147,16 +149,16 @@ async function book(slot,b){
   state.mine=slot; done(slot);
 }
 function done(slot){
-  const t=slot.split('T')[1], end=pad(+t.slice(0,2)+1)+':00';
+  const t=slot.split('T')[1], end=endOf(slot);
   $('when').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>${dayName(slot)} · <span dir="ltr">${t} – ${end}</span>`;
   const g=new URL('https://calendar.google.com/calendar/render');
   g.searchParams.set('action','TEMPLATE');g.searchParams.set('text',TITLE);
-  g.searchParams.set('dates',stamp(slot,0)+'/'+stamp(slot,1));g.searchParams.set('ctz','Asia/Jerusalem');
+  g.searchParams.set('dates',stamp(slot,0)+'/'+stampAt(slot,end));g.searchParams.set('ctz','Asia/Jerusalem');
   g.searchParams.set('location',LOC);g.searchParams.set('details',DETAILS);
   g.searchParams.set('add','moalem402@gmail.com,s2yishai@gmail.com');
   $('gcal').href=g.toString();
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PELO BUSINESS//HE','BEGIN:VEVENT','UID:'+token+'@pelo','DTSTAMP:'+stamp(slot,0)+'Z',
-    'DTSTART;TZID=Asia/Jerusalem:'+stamp(slot,0),'DTEND;TZID=Asia/Jerusalem:'+stamp(slot,1),'SUMMARY:'+TITLE,'LOCATION:'+LOC.replace(/,/g,'\\,'),'DESCRIPTION:'+DETAILS.replace(/,/g,'\\,'),
+    'DTSTART;TZID=Asia/Jerusalem:'+stamp(slot,0),'DTEND;TZID=Asia/Jerusalem:'+stampAt(slot,end),'SUMMARY:'+TITLE,'LOCATION:'+LOC.replace(/,/g,'\\,'),'DESCRIPTION:'+DETAILS.replace(/,/g,'\\,'),
     'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+TITLE,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   $('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
   show('done');
