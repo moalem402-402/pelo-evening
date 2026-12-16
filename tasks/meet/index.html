@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#141414">
+<title>פגישת המשך · PELO BUSINESS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#141414;--g:#F8A720;--cr:#F5F3EF;--mu:#a9a59e;--ln:rgba(248,167,32,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bk);color:var(--cr);font-family:Heebo,sans-serif;min-height:100%}
+body{background:radial-gradient(120vw 70vh at 50% 0,rgba(248,167,32,.16),transparent 70%),linear-gradient(180deg,#191715,var(--bk) 60%);min-height:100vh}
+.wrap{max-width:460px;margin:0 auto;padding:34px 22px 40px;position:relative}
+.beam{position:fixed;top:-10vh;width:2px;height:70vh;background:linear-gradient(180deg,transparent,rgba(248,167,32,.55) 55%,transparent);transform-origin:top;pointer-events:none;filter:blur(.5px)}
+.logo{display:block;width:150px;margin:0 auto 26px}
+.kick{text-align:center;font-size:12px;letter-spacing:.45em;color:var(--g);margin-bottom:10px}
+h1{font-family:Karantina;font-weight:700;text-align:center;font-size:58px;line-height:.85}
+h1 span{color:var(--g);display:block;font-size:76px}
+.lead{margin:20px 0 6px;text-align:center;font-size:16px;line-height:1.6;color:#e9e6e0}
+.lead b{color:var(--g)}
+.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 26px}
+.chip{border:1px solid var(--ln);border-radius:30px;padding:6px 12px;font-size:13px;background:rgba(248,167,32,.07)}
+.day{font-family:Karantina;font-weight:700;font-size:28px;color:var(--g);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.day::after{content:"";flex:1;height:1px;background:linear-gradient(270deg,transparent,var(--ln))}
+.slot{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;margin-bottom:10px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.035);color:var(--cr);font:500 18px Heebo;cursor:pointer;transition:.15s}
+.slot:hover{border-color:var(--g);background:rgba(248,167,32,.10)}
+.slot .t{font:700 22px Heebo;direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
+.slot .s{font-size:13px;color:var(--mu)}
+.slot.taken{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.slot.mine{border:2px solid var(--g);background:rgba(248,167,32,.16)}
+.slot:disabled:hover{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.035)}
+.ok{text-align:center;padding:10px 0}
+.ok .big{font-family:Karantina;font-weight:700;font-size:48px;line-height:.9;margin:8px 0}
+.ok .when{display:inline-block;margin:10px 0 22px;padding:10px 16px;border-radius:12px;background:var(--g);color:#141414;font-weight:700;font-size:17px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;border-radius:14px;font:700 16px Heebo;text-decoration:none;margin-bottom:10px;cursor:pointer;border:0}
+.btn.gold{background:var(--g);color:#141414}
+.btn.ghost{background:transparent;color:var(--cr);border:1px solid rgba(255,255,255,.2)}
+.addr{margin-top:22px;font-size:14px;color:var(--mu);line-height:1.7;text-align:center}
+.addr a{color:var(--g)}
+.foot{margin-top:34px;text-align:center;font-family:Karantina;font-size:22px;color:var(--mu)}
+.err{color:#ffb4a8;text-align:center;margin:10px 0;min-height:20px;font-size:14px}
+.hide{display:none}
+.spin{text-align:center;color:var(--mu);padding:40px 0}
+</style>
+</head>
+<body>
+<div class="beam" style="right:18%;transform:rotate(-20deg)"></div><div class="beam" style="left:18%;transform:rotate(20deg)"></div>
+<main class="wrap">
+  <img class="logo" src="logo.png" alt="PELO BUSINESS">
+  <div id="loading" class="spin">רגע...</div>
+
+  <section id="pick" class="hide">
+    <div class="kick">פגישת המשך</div>
+    <h1>היי<span id="nm"></span></h1>
+    <p class="lead">עברנו על השיחה שלנו, ובנינו לך <b>מסלול שמותאם אישית רק לך</b>.<br>נשמח לשבת איתך ולהציג אותו.</p>
+    <div class="meta"><span class="chip">שעה אחת</span><span class="chip">פנים מול פנים</span><span class="chip">PELO, רמת השרון</span></div>
+    <div id="slots"></div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section id="done" class="hide ok">
+    <div class="kick">המקום שלך שמור</div>
+    <div class="big">נתראה, <span id="nm2"></span></div>
+    <div class="when" id="when"></div>
+    <a class="btn gold" id="gcal" target="_blank" rel="noopener">הוסף ליומן גוגל</a>
+    <a class="btn ghost" id="ics" download="PELO-meeting.ics">הוסף ליומן של אייפון</a>
+    <button class="btn ghost" id="change">להחליף שעה</button>
+  </section>
+
+  <section id="bad" class="hide ok"><div class="big">הקישור לא תקין</div><p class="lead">דבר איתנו ונסדר.</p></section>
+
+  <p class="addr" id="addr">מספרת PELO · בית גוברין 9, רמת השרון<br><a href="https://waze.com/ul?q=%D7%91%D7%99%D7%AA%20%D7%92%D7%95%D7%91%D7%A8%D7%99%D7%9F%209%20%D7%A8%D7%9E%D7%AA%20%D7%94%D7%A9%D7%A8%D7%95%D7%9F" target="_blank" rel="noopener">ניווט ב-Waze</a></p>
+  <div class="foot">תכתוב לי. נדבר.</div>
+</main>
+<script src="../vendor/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+const C=window.PELO_CONFIG, sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+const token=new URLSearchParams(location.search).get('t')||location.hash.slice(1);
+const $=id=>document.getElementById(id);
+const LOC='מספרת PELO, בית גוברין 9, רמת השרון';
+const TITLE='פגישת המשך · PELO BUSINESS';
+const DETAILS='פגישת המשך עם ישי וצוות PELO BUSINESS: נציג לך את המסלול שהכנו במיוחד בשבילך.';
+let state=null;
+function show(id){['loading','pick','done','bad'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+function pad(n){return String(n).padStart(2,'0')}
+function stamp(s,addH){const [d,t]=s.split('T');let [h,m]=t.split(':').map(Number);h+=addH;return d.replace(/-/g,'')+'T'+pad(h)+pad(m)+'00'}
+function dayName(s){return s.startsWith('2026-12-28')?'יום שני, 28.12':'יום שלישי, 29.12'}
+async function load(){
+  if(!token){show('bad');return}
+  const {data,error}=await sb.rpc('meet_state',{p_token:token});
+  if(error||!data||!data.ok){show('bad');return}
+  state=data; $('nm').textContent=' '+data.name; $('nm2').textContent=data.name;
+  if(data.mine) return done(data.mine);
+  render(); show('pick');
+}
+function render(){
+  const box=$('slots'); box.innerHTML=''; let last='';
+  state.slots.forEach(s=>{
+    const dn=dayName(s.slot);
+    if(dn!==last){const h=document.createElement('div');h.className='day';h.textContent=dn;box.appendChild(h);last=dn}
+    const t=s.slot.split('T')[1], end=pad(+t.slice(0,2)+1)+':00';
+    const b=document.createElement('button'); b.className='slot'+(s.taken?' taken':'')+(state.mine===s.slot?' mine':'');
+    b.disabled=s.taken;
+    b.innerHTML=`<span class="t">${t} – ${end}</span><span class="s">${s.taken?'תפוס':'לשריון ←'}</span>`;
+    b.onclick=()=>book(s.slot,b); box.appendChild(b);
+  });
+}
+async function book(slot,b){
+  $('err').textContent=''; b.querySelector('.s').textContent='שומר...';
+  const {data,error}=await sb.rpc('meet_book',{p_token:token,p_slot:slot});
+  if(error||!data||!data.ok){
+    $('err').textContent=(data&&data.err==='taken')?'מישהו תפס את השעה הזאת הרגע. בחר שעה אחרת.':'משהו השתבש, נסה שוב.';
+    return load();
+  }
+  state.mine=slot; done(slot);
+}
+function done(slot){
+  const t=slot.split('T')[1], end=pad(+t.slice(0,2)+1)+':00';
+  $('when').innerHTML=`${dayName(slot)} · <span dir="ltr">${t} – ${end}</span>`;
+  const g=new URL('https://calendar.google.com/calendar/render');
+  g.searchParams.set('action','TEMPLATE');g.searchParams.set('text',TITLE);
+  g.searchParams.set('dates',stamp(slot,0)+'/'+stamp(slot,1));g.searchParams.set('ctz','Asia/Jerusalem');
+  g.searchParams.set('location',LOC);g.searchParams.set('details',DETAILS);
+  $('gcal').href=g.toString();
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PELO BUSINESS//HE','BEGIN:VEVENT','UID:'+token+'@pelo','DTSTAMP:'+stamp(slot,0)+'Z',
+    'DTSTART;TZID=Asia/Jerusalem:'+stamp(slot,0),'DTEND;TZID=Asia/Jerusalem:'+stamp(slot,1),'SUMMARY:'+TITLE,'LOCATION:'+LOC.replace(/,/g,'\\,'),'DESCRIPTION:'+DETAILS.replace(/,/g,'\\,'),
+    'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+TITLE,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  $('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+  show('done');
+}
+$('change').onclick=()=>{render();show('pick')};
+load();
+</script>
+</body>
+</html>
