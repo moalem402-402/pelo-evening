@@ -24,6 +24,7 @@ h1{font:700 44px Karantina;color:var(--g);line-height:.9}
 .qa{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .qa .q{font-size:13px;color:var(--mu)}.qa .a{font-size:15px;white-space:pre-wrap;margin-top:2px}
 .qa .a.e{color:#f87171}
+.vp{margin-top:6px;border-color:rgba(248,167,32,.5);color:#F8A720}
 .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 button{font:700 13px Heebo;border-radius:30px;padding:8px 14px;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--cr)}
 button.pri{background:var(--g);border-color:var(--g);color:#141414}
@@ -37,10 +38,12 @@ button.pri{background:var(--g);border-color:var(--g);color:#141414}
 const C=window.PELO_CONFIG, sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const L=document.getElementById('list');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const qo=q=>typeof q==='string'?{q}:q;
+const qv=(o,v)=>v===undefined||v===null||v===''?'':o.type==='money'?'₪'+Number(v).toLocaleString('he-IL'):o.type==='scale'?v+(o.unit?' '+o.unit:(o.max===10?'/10':'')):String(v);
 const fmt=t=>t?new Date(t).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 function asText(f){
   let s='השאלון של '+f.name+'\n',n=0;const A=f.answers||{};
-  f.sections.forEach((sec,si)=>{s+='\n## '+sec.t+'\n';sec.q.forEach((q,qi)=>{n++;s+=n+'. '+q+'\n'+((A[si+'-'+qi]||'').trim()||'(לא ענה)')+'\n\n'})});
+  f.sections.forEach((sec,si)=>{s+='\n## '+sec.t+'\n';sec.q.forEach((q,qi)=>{n++;const o=qo(q),k=si+'-'+qi,x=qv(o,A[k+'x']),t=(A[k]||'').trim(),vc=(f.voices||[]).filter(v=>v.qkey===k);s+=n+'. '+o.q+'\n'+([x,t].filter(Boolean).join(' · ')||(vc.length?'':'(לא ענה)'))+vc.map(v=>'\n[הקלטה '+Math.round(v.secs||0)+' ש\']'+(v.transcript?' '+v.transcript:'')).join('')+'\n\n'})});
   return s;
 }
 async function load(){
@@ -52,8 +55,8 @@ async function load(){
   data.forEach(f=>{
     const A=f.answers||{};let tot=0,ans=0,body='',n=0;
     f.sections.forEach((sec,si)=>{body+=`<div class="rs">${String(si+1).padStart(2,'0')} · ${esc(sec.t)}</div>`;
-      sec.q.forEach((q,qi)=>{n++;tot++;const a=(A[si+'-'+qi]||'').trim();if(a)ans++;
-        body+=`<div class="qa"><div class="q">${n}. ${esc(q)}</div><div class="a${a?'':' e'}">${a?esc(a):'לא ענה'}</div></div>`})});
+      sec.q.forEach((q,qi)=>{n++;tot++;const o=qo(q),k=si+'-'+qi,x=qv(o,A[k+'x']),t=(A[k]||'').trim(),vc=(f.voices||[]).filter(v=>v.qkey===k);const a=[x,t].filter(Boolean).join(' · ');if(a||vc.length)ans++;
+        body+=`<div class="qa"><div class="q">${n}. ${esc(o.q)}</div><div class="a${a||vc.length?'':' e'}">${a?esc(a):(vc.length?'':'לא ענה')}</div>${vc.map(v=>`<button class="vp" data-v="${v.id}">▶ הקלטה ${Math.round(v.secs||0)} ש'</button>`).join(' ')}</div>`})});
     const tag=f.submitted?'<span class="tag ok">נשלח</span>':(ans?'<span class="tag wip">באמצע</span>':'<span class="tag">לא התחיל</span>');
     const link=location.origin+location.pathname.replace('admin.html','')+'?t='+f.token;
     const c=document.createElement('div');c.className='card';
@@ -61,7 +64,8 @@ async function load(){
       <div class="meta">${ans}/${tot} תשובות${f.submitted?' · נשלח '+fmt(f.submitted):(f.updated?' · עדכון אחרון '+fmt(f.updated):'')}</div>
       <div class="acts"><button class="pri" data-a="copy">העתק תשובות</button><button data-a="link">העתק קישור ללקוח</button><button data-a="open">הצג</button></div>
       <div class="body" hidden>${body}</div>`;
-    c.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    c.querySelectorAll('.vp').forEach(b=>b.onclick=async e=>{e.stopPropagation();b.textContent='טוען...';const {data}=await sb.rpc('q_voice_get',{p_id:+b.dataset.v});if(data){new Audio('data:'+(data.mime||'audio/mp4')+';base64,'+data.b64).play();b.textContent='▶ מתנגן'}});
+    c.querySelectorAll('.acts button').forEach(b=>b.onclick=async()=>{
       const a=b.dataset.a,old=b.textContent;
       if(a==='open'){const x=c.querySelector('.body');x.hidden=!x.hidden;b.textContent=x.hidden?'הצג':'הסתר';return}
       await navigator.clipboard.writeText(a==='copy'?asText(f):link);b.textContent='הועתק';setTimeout(()=>b.textContent=old,1500);
