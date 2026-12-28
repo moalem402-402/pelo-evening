@@ -47,6 +47,7 @@ html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;ov
 .wid input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--g);margin-top:-11.5px;box-shadow:0 0 0 6px rgba(248,167,32,.2)}
 .wid .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:12px}
 .wid .ok{width:100%;border:0;border-radius:30px;padding:12px;font:700 15px Heebo;background:var(--g);color:#141414}
+.stg{align-self:stretch;display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--g);font-size:14px;animation:pop .4s}.stg::before,.stg::after{content:'';flex:1;height:1px;background:var(--ln)}
 .lvup{align-self:center;text-align:center;margin:14px 0;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .lvup .bd{width:96px;height:96px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--g) 55%,#b86f00);color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(248,167,32,.45)}
 .lvup .bd b{font:700 46px/0.8 Karantina}.lvup .bd small{font:700 10px Heebo;letter-spacing:.2em}
@@ -88,17 +89,22 @@ send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 
 stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
 play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'};
 const NAME='דימה';
-const ACK=['רשמתי.','מעניין. ממשיכים.','זה חשוב לנו.','תודה, זה עוזר.','ברור. הלאה.'];
 const FLOW=[
  {say:['היי '+NAME+', כאן PELO BUSINESS.','לפני הפגישה הבאה יש לנו כמה שאלות. עליך, לא על תספורות.','אפשר לכתוב, להקליט הודעה קולית או פשוט ללחוץ. מוכן?'],chips:['יאללה','רגע, כמה זמן זה לוקח?'],
   react:a=>a.includes('זמן')?['בערך 40 דקות. ואפשר לעצור ולחזור מתי שבא לך.','מתחילים?']:null},
- {lbl:'שלב 1 · היכרות',q:'תאר את עצמך בשלוש מילים. ועכשיו: איך אשתך הייתה מתארת אותך?'},
- {q:'אמרת שאתה אוהב לשלוט בהכל. מתי זה עזר לך, ומתי זה עלה לך ביוקר?'},
- {lvl:1,lbl:'שלב 2 · הבסיס',q:'כמה הבית שלכם מוציא בחודש, בפועל, כולל הכל?',w:{type:'money',max:40000,step:500,v:12000}},
- {q:'כמה אתה לחוץ מהפתיחה, באמת?',w:{type:'scale',min:1,max:10,step:1,v:5,lo:'רגוע לגמרי',hi:'לא ישן בלילה'}},
- {q:'מאיפה מגיעים רוב הלקוחות החדשים שלך?',chips:['חבר מביא חבר','אינסטגרם','טיקטוק','גוגל','עוברים ושבים']},
- {q:'במשפט אחד: למה לקוח יבחר בך ולא בספר שלידך? (פה הקלטה קולית עובדת הכי טוב)'},
- {lvl:2,say:['זהו, זה היה הטעם.','בשאלון המלא יש 8 שלבים, ובסוף '+NAME+' מקבל את הפרופיל העסקי שלו.']}
+ {stage:'היכרות',intro:'שלב ראשון: מי אתה. לפני מספרה, לפני כסף. רק אתה.',q:'תאר את עצמך בשלוש מילים. ועכשיו: איך אשתך הייתה מתארת אותך?',
+  r:(a,v)=>v?'שמעתי. יש פער בין איך שאתה רואה את עצמך לבין איך שהיא רואה אותך? נחזור לזה בפגישה.':(a.split(/[ ,.]+/).filter(Boolean).length<=8?'קצר ולעניין. אהבנו.':'רשמתי. יש פה הרבה על מי אתה.')},
+ {q:'אמרת שאתה אוהב לשלוט בהכל. מתי זה עזר לך, ומתי זה עלה לך ביוקר?',
+  r:(a,v)=>/שותפ/.test(a)?'השותפות חוזרת פה. זה חשוב, ניקח את זה לתוכנית.':'שליטה זה כוח, ובעסק משלך גם מלכודת. טוב שאתה מודע לזה.'},
+ {stage:'הבסיס',done:'היכרות',intro:'השלב הבא: הבית. כמה העסק צריך לסחוב כדי שבבית יהיה שקט. מספרים, בלי לעגל.',q:'כמה הבית שלכם מוציא בחודש, בפועל, כולל הכל?',w:{type:'money',max:40000,step:500,v:12000},
+  r:(a,v,n)=>'זה המספר שהמספרה צריכה לייצר לך כל חודש, לפני הכל. נבנה ממנו אחורה.'},
+ {q:'כמה אתה לחוץ מהפתיחה, באמת?',w:{type:'scale',min:1,max:10,step:1,v:5,lo:'רגוע לגמרי',hi:'לא ישן בלילה'},
+  r:(a,v,n)=>n>=8?n+' זה הרבה. בדיוק בשביל זה יש תוכנית, כדי שתישן בלילה.':n<=3?'רגוע. מעולה, רק שלא יהיה רגוע מדי.':'לחץ בריא. שומר אותך ער.'},
+ {stage:'הכיסא',done:'הבסיס',intro:'עכשיו הלקוחות: מה יש לך ביד היום, ומאיפה יבואו החדשים.',q:'מאיפה מגיעים רוב הלקוחות החדשים שלך?',chips:['חבר מביא חבר','אינסטגרם','טיקטוק','גוגל','עוברים ושבים'],
+  r:a=>a==='חבר מביא חבר'?'המלצה מפה לאוזן היא הנכס הכי חזק שלך. נבנה עליה שיטה.':a==='עוברים ושבים'?'אז המיקום יהיה קריטי. נשים על זה דגש בשלב הנכס.':'יש לך ערוץ שעובד. השאלה איך הופכים אותו לקבוע.'},
+ {q:'במשפט אחד: למה לקוח יבחר בך ולא בספר שלידך? (פה הקלטה קולית עובדת הכי טוב)',
+  r:(a,v)=>'זה הבידול שלך. ממנו נבנה את כל השיווק.'},
+ {done:'הכיסא',say:['זהו, זה היה הטעם.','בשאלון המלא יש 8 שלבים, ובסוף '+NAME+' מקבל את הפרופיל העסקי שלו.']}
 ];
 let step=-1,mode='text',rec=null,chunks=[],t0=0,tick=null;
 const feed=$('feed');
@@ -122,8 +128,9 @@ async function next(){
   step++;const s=FLOW[step];if(!s)return;
   setInput(false);
   $('pg').style.width=(step/(FLOW.length-1)*100)+'%';
-  if(s.lvl){await sleep(300);add('<div class="bd"><small>שלב</small><b>0'+s.lvl+'</b></div><p>שלב '+s.lvl+' הושלם</p>','lvup');if(navigator.vibrate)navigator.vibrate([20,40,20]);await sleep(900)}
-  if(s.lbl)add(esc(s.lbl),'lbl');
+  if(s.done){await sleep(300);add('<b>שלב '+esc(s.done)+' עבר בהצלחה</b>','stg');await sleep(700)}
+  if(s.stage)add('שלב '+esc(s.stage),'lbl');
+  if(s.intro)await bot(s.intro);
   for(const t of s.say||[])await bot(t);
   if(s.q){await bot(s.q,true);
     if(s.w){widget(s.w);return}
@@ -147,7 +154,7 @@ async function answer(text,voice){
   $('ta').value='';$('ta').style.height='46px';syncBtn();
   const s=FLOW[step];const extra=s.react&&s.react(text||'');
   if(extra){for(const t of extra)await bot(t);setInput(true);chips(['יאללה']);FLOW[step].react=null;return}
-  if(step>0&&FLOW[step+1]&&!FLOW[step+1].lvl)await bot(ACK[step%ACK.length]);
+  if(s.r){const mt=String(text||'').match(/[\d,]+/),n=mt?+mt[0].replace(/,/g,''):NaN;await bot(s.r(text||'',!!voice,n))}
   next();
 }
 $('rb').onclick=async()=>{
