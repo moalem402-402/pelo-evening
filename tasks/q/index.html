@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#141414">
+<title>השאלון · PELO BUSINESS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#141414;--g:#F8A720;--cr:#F5F3EF;--mu:#a9a59e;--ln:rgba(248,167,32,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bk);color:var(--cr);font-family:Heebo,sans-serif;min-height:100%}
+body{background:radial-gradient(120vw 70vh at 50% 0,rgba(248,167,32,.16),transparent 70%),linear-gradient(180deg,#191715,var(--bk) 60%);min-height:100vh;min-height:100dvh}
+.wrap{max-width:520px;margin:0 auto;padding:28px 22px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.hide{display:none!important}
+.logo{display:block;width:140px;margin:0 auto 24px}
+.kick{text-align:center;font-size:12px;letter-spacing:.45em;color:var(--g);margin-bottom:10px}
+h1{font-family:Karantina;font-weight:700;text-align:center;font-size:54px;line-height:.85}
+h1 span{color:var(--g);display:block;font-size:84px}
+.lead{margin:20px 0 0;text-align:center;font-size:16px;line-height:1.65;color:#e9e6e0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0}
+.fact{border:1px solid var(--ln);border-radius:16px;padding:12px 6px;text-align:center;background:rgba(248,167,32,.06)}
+.fact b{display:block;font:700 34px Karantina;color:var(--g);line-height:.9}
+.fact small{font-size:12px;color:var(--mu)}
+.rules{list-style:none;margin:4px 0 22px}
+.rules li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;padding:7px 0;color:#e2ded6}
+.rules li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--g);margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:40px;padding:16px;font:700 17px Heebo;background:var(--g);color:#141414;cursor:pointer;box-shadow:0 10px 30px rgba(248,167,32,.25);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--cr);border:1px solid rgba(255,255,255,.18);box-shadow:none}
+.lock{text-align:center;font-size:12.5px;color:var(--mu);margin-top:14px}
+/* question screen */
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.bar img{width:62px}
+.prog{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--g);border-radius:5px;transition:width .35s}
+.cnt{font:700 20px Karantina;color:var(--mu);direction:ltr;min-width:48px;text-align:left}
+.sec{display:flex;align-items:center;gap:10px;margin:26px 0 6px}
+.sec .n{font:700 40px Karantina;color:var(--g);line-height:.8}
+.sec .t{font:700 28px Karantina;line-height:.9}.sec .t small{display:block;font:400 13px Heebo;color:var(--mu);margin-top:3px}
+.qbox{flex:1;display:flex;flex-direction:column;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.q{font-size:21px;font-weight:700;line-height:1.45;margin:18px 0 16px}
+textarea{width:100%;flex:1;min-height:190px;resize:none;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--cr);font:400 17px/1.6 Heebo;padding:16px}
+textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(248,167,32,.15)}
+.saved{font-size:12.5px;color:var(--mu);margin-top:8px;min-height:18px}
+.saved.on{color:#4ade80}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav .btn{flex:1}.nav .btn.ghost{flex:0 0 34%}
+/* review */
+.rv h2{font:700 46px Karantina;text-align:center;line-height:.9;margin:6px 0 6px}
+.rv .lead{margin:6px 0 18px}
+.rs{font:700 24px Karantina;color:var(--g);margin:18px 0 6px}
+.ri{display:block;width:100%;text-align:right;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--cr);cursor:pointer;font-family:Heebo}
+.ri .qq{font-size:13px;color:var(--mu);line-height:1.45}
+.ri .aa{font-size:15px;line-height:1.5;margin-top:4px;white-space:pre-wrap}
+.ri.empty{border-color:rgba(239,68,68,.45)}.ri.empty .aa{color:#f87171}
+.stick{position:sticky;bottom:0;padding:14px 0 6px;background:linear-gradient(0deg,var(--bk) 70%,transparent)}
+/* done */
+.done{text-align:center;margin:auto 0}
+.ck{width:92px;height:92px;border-radius:50%;background:var(--g);margin:0 auto 22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 12px rgba(248,167,32,.12),0 0 60px rgba(248,167,32,.4);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.ck svg{width:46px;height:46px}
+.big{font:700 52px Karantina;line-height:.9}
+.foot{text-align:center;font:700 30px Karantina;margin-top:30px}
+.foot small{display:block;font:400 12px Heebo;color:var(--mu);margin-top:4px}
+.err{color:#f87171;text-align:center;font-size:14px;margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="loading" class="done"><p class="lead">רגע...</p></section>
+
+  <section id="intro" class="hide">
+    <img class="logo" src="../meet/logo.png" alt="PELO BUSINESS">
+    <div class="kick">לפני הפגישה הבאה</div>
+    <h1>השאלות<span id="nm">שלך</span></h1>
+    <p class="lead" id="introTx"></p>
+    <div class="facts"><div class="fact"><b id="fq">46</b><small>שאלות</small></div><div class="fact"><b id="fs">8</b><small>נושאים</small></div><div class="fact"><b>60</b><small>דקות בערך</small></div></div>
+    <ul class="rules">
+      <li>שאלה אחת בכל מסך. כותבים חופשי, כמו בוואטסאפ.</li>
+      <li>במספרים, תכתוב מספר. "לא יודע" זו תשובה לגיטימית, רק תכתוב את זה.</li>
+      <li>הכל נשמר לבד. אפשר לעצור ולחזור מאותו קישור מתי שנוח.</li>
+      <li>בסוף לוחצים "שלח", והתשובות מגיעות ישר לישי.</li>
+    </ul>
+    <button class="btn" id="start">מתחילים</button>
+    <div class="lock">כל מה שתכתוב כאן נשאר בינינו, ולא עובר לאף אחד.</div>
+  </section>
+
+  <section id="ask" class="hide" style="flex:1;display:flex;flex-direction:column">
+    <div class="bar"><img src="../meet/logo.png" alt=""><div class="prog"><i id="pg"></i></div><div class="cnt" id="cnt"></div></div>
+    <div class="qbox" id="qbox">
+      <div class="sec"><div class="n" id="sn"></div><div class="t" id="st"></div></div>
+      <div class="q" id="qt"></div>
+      <textarea id="ta" placeholder="התשובה שלך..."></textarea>
+      <div class="saved" id="sv"></div>
+    </div>
+    <div class="nav"><button class="btn ghost" id="prev">הקודמת</button><button class="btn" id="next">הבאה</button></div>
+  </section>
+
+  <section id="review" class="hide rv">
+    <img class="logo" src="../meet/logo.png" alt="" style="width:110px;margin-bottom:14px">
+    <h2>כמעט סיימנו</h2>
+    <p class="lead">עבור על התשובות. נגיעה בתשובה מחזירה אותך לערוך אותה.</p>
+    <div id="rlist"></div>
+    <div class="stick"><button class="btn" id="send">שלח לישי</button><div class="err" id="err"></div></div>
+  </section>
+
+  <section id="done" class="hide done">
+    <div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="big">נשלח. תודה.</div>
+    <p class="lead">התשובות אצל ישי. נעבור עליהן ונחזור אליך עם תוכנית שבנויה בשבילך.</p>
+    <button class="btn ghost" id="edit" style="margin-top:26px">רוצה לתקן משהו? חזרה לתשובות</button>
+    <div class="foot">תכתוב לי. נדבר.<small>ישי · PELO BUSINESS</small></div>
+  </section>
+
+  <section id="bad" class="hide done"><div class="big">הקישור לא תקין</div><p class="lead">דבר איתנו ונסדר.</p></section>
+</main>
+<script src="../vendor/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+const C=window.PELO_CONFIG, sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+const token=new URLSearchParams(location.search).get('t')||location.hash.slice(1);
+const $=id=>document.getElementById(id);
+let F=null, Q=[], A={}, i=0, timer=null, dirty=false;
+const LK='pelo-q-'+token;
+function show(id){['loading','intro','ask','review','done','bad'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function load(){
+  if(!token){show('bad');return}
+  const {data,error}=await sb.rpc('q_state',{p_token:token});
+  if(error||!data||!data.ok){show('bad');return}
+  F=data;Q=[];
+  F.sections.forEach((s,si)=>s.q.forEach((q,qi)=>Q.push({k:si+'-'+qi,si,s,q})));
+  A=Object.assign({},data.answers||{});
+  try{const loc=JSON.parse(localStorage.getItem(LK)||'{}');for(const k in loc)if(!A[k])A[k]=loc[k]}catch(e){}
+  $('nm').textContent='של '+F.name;$('introTx').textContent=F.intro||'';
+  $('fq').textContent=Q.length;$('fs').textContent=F.sections.length;
+  document.title=(F.title||'השאלון')+' · PELO BUSINESS';
+  if(data.submitted){show('done');return}
+  const first=Q.findIndex(x=>!(A[x.k]||'').trim());
+  if(Object.keys(A).length){$('start').textContent=first<0?'לסקירה ושליחה':'ממשיכים מאיפה שעצרת';i=first<0?Q.length-1:first}
+  show('intro');
+}
+function render(){
+  const x=Q[i];
+  $('pg').style.width=((i+1)/Q.length*100)+'%';
+  $('cnt').textContent=(i+1)+'/'+Q.length;
+  $('sn').textContent=String(x.si+1).padStart(2,'0');
+  $('st').innerHTML=esc(x.s.t)+'<small>'+esc(x.s.s||'')+'</small>';
+  $('qt').textContent=x.q;
+  $('ta').value=A[x.k]||'';
+  $('prev').style.display=i?'':'none';
+  $('next').textContent=i===Q.length-1?'לסקירה':'הבאה';
+  $('sv').textContent='';$('sv').className='saved';
+  const b=$('qbox');b.style.animation='none';b.offsetHeight;b.style.animation='';
+}
+async function save(submit){
+  try{localStorage.setItem(LK,JSON.stringify(A))}catch(e){}
+  const {data,error}=await sb.rpc('q_save',{p_token:token,p_answers:A,p_submit:!!submit});
+  if(error||!data||!data.ok)throw new Error(error?error.message:(data&&data.err)||'save');
+  dirty=false;
+}
+function queue(){
+  dirty=true;clearTimeout(timer);
+  timer=setTimeout(async()=>{try{await save();$('sv').textContent='נשמר';$('sv').className='saved on'}catch(e){$('sv').textContent='לא נשמר, נוודא שיש אינטרנט'}},900);
+}
+$('ta').addEventListener('input',e=>{A[Q[i].k]=e.target.value;$('sv').textContent='';queue()});
+function go(n){
+  clearTimeout(timer);if(dirty)save().catch(()=>{});
+  if(n>=Q.length){review();return}
+  i=Math.max(0,n);show('ask');render();
+}
+$('start').onclick=()=>{if($('start').textContent==='לסקירה ושליחה')review();else go(i)};
+$('next').onclick=()=>go(i+1);
+$('prev').onclick=()=>go(i-1);
+function review(){
+  let h='',last=-1;
+  Q.forEach((x,n)=>{
+    if(x.si!==last){h+='<div class="rs">'+String(x.si+1).padStart(2,'0')+' · '+esc(x.s.t)+'</div>';last=x.si}
+    const a=(A[x.k]||'').trim();
+    h+='<button class="ri'+(a?'':' empty')+'" data-n="'+n+'"><div class="qq">'+(n+1)+'. '+esc(x.q)+'</div><div class="aa">'+(a?esc(a):'עוד לא ענית')+'</div></button>';
+  });
+  $('rlist').innerHTML=h;
+  $('rlist').querySelectorAll('.ri').forEach(b=>b.onclick=()=>go(+b.dataset.n));
+  const miss=Q.filter(x=>!(A[x.k]||'').trim()).length;
+  $('err').textContent=miss?('נשארו '+miss+' שאלות בלי תשובה. אפשר לשלוח גם ככה.'):'';
+  show('review');
+}
+$('send').onclick=async()=>{
+  $('send').disabled=true;$('send').textContent='שולח...';
+  try{await save(true);try{localStorage.removeItem(LK)}catch(e){}show('done')}
+  catch(e){$('err').textContent='משהו לא עבד. נסה שוב בעוד רגע.'}
+  $('send').disabled=false;$('send').textContent='שלח לישי';
+};
+$('edit').onclick=review;
+window.addEventListener('beforeunload',()=>{if(dirty)save().catch(()=>{})});
+load();
+</script>
+</body>
+</html>
