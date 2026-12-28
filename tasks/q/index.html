@@ -162,7 +162,7 @@ function reaction(x){
   const o=x.o,v=A[x.k+'x'];
   if(o.type==='chips'&&isSet(v)&&o.rc&&o.rc[v])return o.rc[v];
   if((o.type==='money'||o.type==='scale')&&isSet(v)&&o.rn){const r=o.rn.find(z=>+v<=z[0]);if(r)return r[1]}
-  return o.r||'רשמתי. ממשיכים.';
+  return o.r||'רשמנו. ממשיכים.';
 }
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(A))}catch(e){}}
 async function save(submit){
