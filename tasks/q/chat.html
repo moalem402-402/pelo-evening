@@ -49,6 +49,12 @@ html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;ov
 .wid .ok{width:100%;border:0;border-radius:30px;padding:12px;font:700 15px Heebo;background:var(--g);color:#141414}
 .hide{display:none!important}
 .m.u{cursor:pointer}
+.ur{align-self:flex-end;display:flex;align-items:center;gap:8px;max-width:90%;animation:pop .28s cubic-bezier(.2,1.3,.4,1)}
+.ur .m{max-width:none;animation:none}
+.edb{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--ln);background:rgba(248,167,32,.1);color:var(--g);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.edb svg{width:15px;height:15px}
+.rpen{float:left;width:26px;height:26px;border-radius:50%;background:rgba(248,167,32,.12);color:var(--g);display:flex;align-items:center;justify-content:center;margin-right:8px}
+.rpen svg{width:13px;height:13px}
 .app{position:relative}
 .sheet{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;animation:fd .2s}
 @keyframes fd{from{opacity:0}}
@@ -112,6 +118,7 @@ html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;ov
 </div>
 <script>
 const $=id=>document.getElementById(id);
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const IC={mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
 send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z" transform="scale(-1,1) translate(-24,0)"/></svg>',
 stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
@@ -176,11 +183,11 @@ function widget(w){
 const ANS={};
 function vnHtml(v){return '<div class="vn"><button class="pl">'+IC.play+'</button><div class="bars">'+Array.from({length:28},()=>'<i style="height:'+(5+Math.random()*19)+'px"></i>').join('')+'</div><small>'+v.len+'</small></div>'}
 function bubbleHtml(a,edited){return (a.voice?vnHtml(a.voice):esc(a.text))+'<span class="tm">'+(edited?'נערך · ':'')+a.at+'</span>'}
-function wire(d,k){const pl=d.querySelector('.pl');if(pl)pl.onclick=e=>{e.stopPropagation();new Audio(ANS[k].voice.url).play()};d.onclick=()=>askEdit(k)}
+function wire(d,k){const pl=d.querySelector('.pl');if(pl)pl.onclick=e=>{e.stopPropagation();new Audio(ANS[k].voice.url).play()};d.onclick=()=>openEdit(k)}
 async function answer(text,voice){
   setInput(false);
   const k=step,s0=FLOW[k];
-  if(s0.q){ANS[k]={text:text||'',voice:voice||null,at:now()};const d=add(bubbleHtml(ANS[k]),'m u');d.dataset.k=k;wire(d,k)}
+  if(s0.q){ANS[k]={text:text||'',voice:voice||null,at:now()};const w=add('<button class="edb" aria-label="עריכה">'+PEN+'</button><div class="m u" data-k="'+k+'">'+bubbleHtml(ANS[k])+'</div>','ur');wire(w.querySelector('.m.u'),k);w.querySelector('.edb').onclick=()=>openEdit(k)}
   else add(esc(text)+'<span class="tm">'+now()+'</span>','m u');
   $('ta').value='';$('ta').style.height='46px';syncBtn();
   const s=FLOW[step];const extra=s.react&&s.react(text||'');
@@ -249,7 +256,7 @@ function review(refresh){
   let h='<div class="rh">התשובות שלך</div>',stg='';
   FLOW.forEach((s,k)=>{if(s.stage)stg=s.stage;if(!s.q||!ANS[k])return;
     if(s.stage)h+='<div class="rs">שלב '+esc(stg)+'</div>';
-    const a=ANS[k];h+='<button class="ri" data-k="'+k+'"><span class="qq">'+esc(s.q)+'</span><span class="aa">'+(a.voice?'הקלטה קולית · '+a.voice.len+(a.text?' · ':''):'')+esc(a.text)+'</span></button>'});
+    const a=ANS[k];h+='<button class="ri" data-k="'+k+'"><span class="qq">'+esc(s.q)+'</span><span class="aa"><i class="rpen">'+PEN+'</i>'+(a.voice?'הקלטה קולית · '+a.voice.len+(a.text?' · ':''):'')+esc(a.text)+'</span></button>'});
   h+='<button class="ok send" id="snd">שלח ל-PELO BUSINESS</button>';
   let d=document.querySelector('.rvw');
   if(!d){d=add(h,'wid rvw')}else d.innerHTML=h;
