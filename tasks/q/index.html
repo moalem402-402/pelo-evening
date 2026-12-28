@@ -146,7 +146,7 @@ send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 20L3 12l18-8v6L9
 stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
 play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'};
 let F,NAME='',Q=[],A={},V=[],cur=-1,mode='mic',busy=false,submitted=false;
-const feed=$('feed'),LK='pelo-q-'+token,local={};
+const feed=$('feed'),LK='pelo-q2-'+token,local={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const nf=n=>Number(n).toLocaleString('he-IL');
@@ -164,12 +164,12 @@ function reaction(x){
   if((o.type==='money'||o.type==='scale')&&isSet(v)&&o.rn){const r=o.rn.find(z=>+v<=z[0]);if(r)return r[1]}
   return o.r||'רשמנו. ממשיכים.';
 }
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(A))}catch(e){}}
+let pending=false;function saveLocal(){if(pending)try{localStorage.setItem(LK,JSON.stringify(A))}catch(e){}}
 async function save(submit){
-  saveLocal();
+  pending=true;saveLocal();
   for(let t=0;t<3;t++){
     const {data,error}=await sb.rpc('q_save',{p_token:token,p_answers:A,p_submit:!!submit});
-    if(!error&&data&&data.ok)return true;
+    if(!error&&data&&data.ok){pending=false;try{localStorage.removeItem(LK)}catch(e){}return true}
     await sleep(1200);
   }
   return false;
