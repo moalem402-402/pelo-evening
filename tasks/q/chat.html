@@ -47,6 +47,33 @@ html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;ov
 .wid input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--g);margin-top:-11.5px;box-shadow:0 0 0 6px rgba(248,167,32,.2)}
 .wid .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:12px}
 .wid .ok{width:100%;border:0;border-radius:30px;padding:12px;font:700 15px Heebo;background:var(--g);color:#141414}
+.hide{display:none!important}
+.m.u{cursor:pointer}
+.app{position:relative}
+.sheet{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sbx{width:100%;background:#1d1b18;border-top:1px solid var(--ln);border-radius:24px 24px 0 0;padding:20px 18px;padding-bottom:max(20px,env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.sbx p{font:700 26px Karantina;margin-bottom:6px}
+.sq{font-size:14px;color:var(--mu);line-height:1.5;margin-bottom:14px}
+.sbx textarea{width:100%;height:110px;resize:none;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#141414;color:var(--cr);font:400 16px/1.5 Heebo;padding:12px 14px}
+.sbx textarea:focus{outline:none;border-color:var(--g)}
+.erec{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13.5px;color:var(--mu)}
+.ech{display:flex;flex-wrap:wrap;gap:8px}
+.ech button{flex:1 1 40%;border:1px solid rgba(255,255,255,.14);background:#141414;color:var(--cr);border-radius:14px;padding:13px 8px;font:700 15px Heebo}
+.ech button.on{background:var(--g);color:#141414;border-color:var(--g)}
+.wid.in{background:transparent;border:0;padding:0;margin:0}
+.row2{display:flex;gap:10px;margin-top:16px}
+.row2 button{flex:1;border-radius:30px;padding:13px;font:700 15px Heebo}
+.ok{border:0;background:var(--g);color:#141414}
+.gh{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--cr)}
+.rvw .rh{font:700 28px Karantina;margin-bottom:4px}
+.rvw .rs{font-size:12px;color:var(--g);letter-spacing:.12em;margin:12px 0 6px}
+.rvw .ri{display:block;width:100%;text-align:right;background:#141414;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin-bottom:6px;color:var(--cr)}
+.rvw .qq{display:block;font-size:12.5px;color:var(--mu);line-height:1.4}
+.rvw .aa{display:block;font-size:15px;margin-top:3px}
+.rvw .send{width:100%;border-radius:30px;padding:14px;font:700 16px Heebo;margin-top:12px}
+.rvw .send:disabled{opacity:.6}
 .stg{align-self:stretch;display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--g);font-size:14px;animation:pop .4s}.stg::before,.stg::after{content:'';flex:1;height:1px;background:var(--ln)}
 .lvup{align-self:center;text-align:center;margin:14px 0;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .lvup .bd{width:96px;height:96px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--g) 55%,#b86f00);color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(248,167,32,.45)}
@@ -77,6 +104,7 @@ html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;ov
   <div class="prog"><i id="pg"></i></div>
   <div class="feed" id="feed"><div class="day">היום</div></div>
   <div class="quick" id="quick"></div>
+  <div class="sheet hide" id="sheet"></div>
   <div class="bar" id="bar">
     <textarea id="ta" placeholder="כותבים כאן..." rows="1"></textarea>
     <button class="rb" id="rb" aria-label="הקלטה"></button>
@@ -104,7 +132,7 @@ const FLOW=[
   r:a=>a==='חבר מביא חבר'?'המלצה מפה לאוזן היא הנכס הכי חזק שלך. נבנה עליה שיטה.':a==='עוברים ושבים'?'אז המיקום יהיה קריטי. נשים על זה דגש בשלב הנכס.':'יש לך ערוץ שעובד. השאלה איך הופכים אותו לקבוע.'},
  {q:'במשפט אחד: למה לקוח יבחר בך ולא בספר שלידך? (פה הקלטה קולית עובדת הכי טוב)',
   r:(a,v)=>'זה הבידול שלך. ממנו נבנה את כל השיווק.'},
- {done:'הכיסא',say:['זהו, זה היה הטעם.','בשאלון המלא יש 8 שלבים, ובסוף '+NAME+' מקבל את הפרופיל העסקי שלו.']}
+ {done:'הכיסא',say:['רגע לפני שאנחנו שולחים, תעבור על התשובות. נגיעה בתשובה פותחת אותה לעריכה.'],review:true}
 ];
 let step=-1,mode='text',rec=null,chunks=[],t0=0,tick=null;
 const feed=$('feed');
@@ -132,6 +160,7 @@ async function next(){
   if(s.stage)add('שלב '+esc(s.stage),'lbl');
   if(s.intro)await bot(s.intro);
   for(const t of s.say||[])await bot(t);
+  if(s.review){review();return}
   if(s.q){await bot(s.q,true);
     if(s.w){widget(s.w);return}
     setInput(true);if(s.chips)chips(s.chips);
@@ -144,13 +173,15 @@ function widget(w){
   const p=()=>{r.style.setProperty('--p',((r.value-mn)/(w.max-mn)*100)+'%');bv.textContent=fmt(r.value)};p();r.oninput=p;
   d.querySelector('.ok').onclick=()=>{d.remove();answer(fmt(r.value))};
 }
+const ANS={};
+function vnHtml(v){return '<div class="vn"><button class="pl">'+IC.play+'</button><div class="bars">'+Array.from({length:28},()=>'<i style="height:'+(5+Math.random()*19)+'px"></i>').join('')+'</div><small>'+v.len+'</small></div>'}
+function bubbleHtml(a,edited){return (a.voice?vnHtml(a.voice):esc(a.text))+'<span class="tm">'+(edited?'נערך · ':'')+a.at+'</span>'}
+function wire(d,k){const pl=d.querySelector('.pl');if(pl)pl.onclick=e=>{e.stopPropagation();new Audio(ANS[k].voice.url).play()};d.onclick=()=>askEdit(k)}
 async function answer(text,voice){
   setInput(false);
-  if(voice){
-    const bars=Array.from({length:28},()=>'<i style="height:'+(5+Math.random()*19)+'px"></i>').join('');
-    const d=add('<div class="vn"><button>'+IC.play+'</button><div class="bars">'+bars+'</div><small>'+voice.len+'</small></div><span class="tm">'+now()+'</span>','m u');
-    d.querySelector('button').onclick=()=>new Audio(voice.url).play();
-  }else add(esc(text)+'<span class="tm">'+now()+'</span>','m u');
+  const k=step,s0=FLOW[k];
+  if(s0.q){ANS[k]={text:text||'',voice:voice||null,at:now()};const d=add(bubbleHtml(ANS[k]),'m u');d.dataset.k=k;wire(d,k)}
+  else add(esc(text)+'<span class="tm">'+now()+'</span>','m u');
   $('ta').value='';$('ta').style.height='46px';syncBtn();
   const s=FLOW[step];const extra=s.react&&s.react(text||'');
   if(extra){for(const t of extra)await bot(t);setInput(true);chips(['יאללה']);FLOW[step].react=null;return}
@@ -173,6 +204,60 @@ $('rb').onclick=async()=>{
   tick=setInterval(()=>{const s=(Date.now()-t0)/1000;$('rt').textContent=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')},250);
 };
 $('ta').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('rb').click()}});
+
+/* ---- edit ---- */
+function fmtW(w,v){return w.type==='money'?'₪'+(+v).toLocaleString('he-IL')+(+v>=w.max?'+':''):v+'/10'}
+function askEdit(k){
+  const sh=$('sheet');
+  sh.innerHTML='<div class="sbx"><p>לערוך את התשובה?</p><div class="sq">'+esc(FLOW[k].q)+'</div><div class="row2"><button class="ok" id="ey">עריכה</button><button class="gh" id="en">ביטול</button></div></div>';
+  sh.classList.remove('hide');$('en').onclick=closeSheet;$('ey').onclick=()=>openEdit(k);
+}
+function closeSheet(){const sh=$('sheet');sh.classList.add('hide');sh.innerHTML='';if(srec&&srec.state==='recording')srec.stop()}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+let srec=null,sv=null;
+function openEdit(k){
+  const s=FLOW[k],a=ANS[k],sh=$('sheet');sv=a.voice;
+  let ctl='';
+  if(s.w){const w=s.w,mn=w.type==='money'?0:w.min,mt=String(a.text).match(/[\d,]+/),cur=mt?+mt[0].replace(/,/g,''):w.v;
+    ctl='<div class="wid in"><div class="bigv" id="ebv"></div><input type="range" id="erg" min="'+mn+'" max="'+w.max+'" step="'+w.step+'" value="'+cur+'"></div>'}
+  else if(s.chips){ctl='<div class="ech">'+s.chips.map(c=>'<button class="'+(c===a.text?'on':'')+'">'+esc(c)+'</button>').join('')+'</div>'}
+  else{ctl='<textarea id="eta" placeholder="'+(a.voice?'אפשר לכתוב במקום ההקלטה...':'')+'">'+esc(a.text)+'</textarea><div class="erec"><button class="rb" id="erb">'+IC.mic+'</button><span id="est">'+(a.voice?'יש הקלטה ('+a.voice.len+'). הקלטה חדשה תחליף אותה':'או להקליט במקום')+'</span></div>'}
+  sh.innerHTML='<div class="sbx"><p>עריכת תשובה</p><div class="sq">'+esc(s.q)+'</div>'+ctl+'<div class="row2"><button class="ok" id="esv">שמור</button><button class="gh" id="en">ביטול</button></div></div>';
+  sh.classList.remove('hide');$('en').onclick=closeSheet;
+  let val=a.text;
+  if(s.w){const r=$('erg'),w=s.w,mn=w.type==='money'?0:w.min,p=()=>{r.style.setProperty('--p',((r.value-mn)/(w.max-mn)*100)+'%');$('ebv').textContent=fmtW(w,r.value);val=fmtW(w,r.value)};p();r.oninput=p}
+  if(s.chips)sh.querySelectorAll('.ech button').forEach(b=>b.onclick=()=>{val=b.textContent;sh.querySelectorAll('.ech button').forEach(z=>z.classList.toggle('on',z===b))});
+  if($('erb'))$('erb').onclick=async()=>{
+    if(srec&&srec.state==='recording'){srec.stop();return}
+    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('צריך לאשר מיקרופון');return}
+    const mime=['audio/mp4','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';const ch=[];const t=Date.now();
+    srec=new MediaRecorder(st,mime?{mimeType:mime}:{});srec.ondataavailable=e=>ch.push(e.data);
+    srec.onstop=()=>{st.getTracks().forEach(x=>x.stop());$('erb').classList.remove('rec');$('erb').innerHTML=IC.mic;const sec=(Date.now()-t)/1000;if(sec<1)return;
+      sv={url:URL.createObjectURL(new Blob(ch,{type:srec.mimeType})),len:Math.floor(sec/60)+':'+String(Math.round(sec%60)).padStart(2,'0')};$('est').textContent='הקלטה חדשה ('+sv.len+') מוכנה';$('eta').value=''};
+    srec.start();$('erb').classList.add('rec');$('erb').innerHTML=IC.stop;$('est').textContent='מקליט... לחיצה עוצרת';
+  };
+  $('esv').onclick=()=>{
+    if($('eta')){const t=$('eta').value.trim();if(t){val=t;sv=null}else if(!sv)return;else val=''}
+    else sv=null;
+    ANS[k]={text:val,voice:sv,at:ANS[k].at};
+    const d=feed.querySelector('.m.u[data-k="'+k+'"]');if(d){d.innerHTML=bubbleHtml(ANS[k],true);wire(d,k)}
+    closeSheet();if(document.querySelector('.rvw'))review(true);
+  };
+}
+/* ---- review ---- */
+function review(refresh){
+  let h='<div class="rh">התשובות שלך</div>',stg='';
+  FLOW.forEach((s,k)=>{if(s.stage)stg=s.stage;if(!s.q||!ANS[k])return;
+    if(s.stage)h+='<div class="rs">שלב '+esc(stg)+'</div>';
+    const a=ANS[k];h+='<button class="ri" data-k="'+k+'"><span class="qq">'+esc(s.q)+'</span><span class="aa">'+(a.voice?'הקלטה קולית · '+a.voice.len+(a.text?' · ':''):'')+esc(a.text)+'</span></button>'});
+  h+='<button class="ok send" id="snd">שלח ל-PELO BUSINESS</button>';
+  let d=document.querySelector('.rvw');
+  if(!d){d=add(h,'wid rvw')}else d.innerHTML=h;
+  d.querySelectorAll('.ri').forEach(b=>b.onclick=()=>openEdit(+b.dataset.k));
+  $('snd').onclick=async()=>{d.querySelector('#snd').disabled=true;d.querySelector('#snd').textContent='נשלח';
+    $('pg').style.width='100%';
+    await bot('קיבלנו. תודה '+NAME+'.');await bot('נעבור על הכל ונחזור אליך עם תוכנית שבנויה בשבילך. תכתוב לי. נדבר.')};
+}
 syncBtn();setInput(false);setTimeout(next,500);
 </script>
 </body>
