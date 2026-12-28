@@ -101,6 +101,10 @@ html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;ov
 .rb:disabled{opacity:.4}
 .feed .m.b.ins{animation:none}
 .feed>*{flex-shrink:0}
+.m.u{position:relative;margin-bottom:10px}
+.lk{position:absolute;bottom:-12px;right:8px;background:#23211e;border:2px solid #141414;border-radius:20px;padding:1px 6px;font-size:14px;line-height:1.3}
+.lk.an{animation:lkp .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes lkp{from{transform:scale(0)}}
 .pcard{align-self:stretch;margin:10px 0;text-align:right;border-radius:24px;padding:20px 18px;background:linear-gradient(160deg,#2a2218,#151412 55%);border:1px solid var(--ln);position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .6s}
 .pcard::after{content:"";position:absolute;left:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(rgba(248,167,32,.35),transparent 70%);pointer-events:none}
 .pcard .ch{display:flex;justify-content:space-between;align-items:center}
@@ -204,9 +208,10 @@ function userBubble(x){
   const w=add('<button class="edb" aria-label="עריכה">'+PEN+'</button><div class="m u" data-k="'+x.k+'">'+ansHtml(x)+'</div>','ur');
   wireBubble(w,x);return w;
 }
+function like(x,anim){const m=feed.querySelector('.m.u[data-k="'+x.k+'"]');if(!m||m.querySelector('.lk'))return;m.insertAdjacentHTML('beforeend','<span class="lk'+(anim?' an':'')+'">👍</span>');if(anim&&navigator.vibrate)navigator.vibrate(10)}
 function refreshBubble(x){
   const m=feed.querySelector('.m.u[data-k="'+x.k+'"]');
-  if(m){m.innerHTML=ansHtml(x);wireBubble(m.parentNode,x)}
+  if(m){m.innerHTML=ansHtml(x);wireBubble(m.parentNode,x);like(x)}
   if(feed.querySelector('.rvw'))review();
 }
 function botNow(text,q){add(esc(text)+'<span class="tm"></span>','m b ins'+(q?' q':''))}
@@ -255,7 +260,7 @@ async function commit(x){
   userBubble(x);progress();
   $('ta').value='';$('ta').style.height='46px';syncBtn();
   const ok=save();
-  await bot(reaction(x));
+  await sleep(350);like(x,true);await sleep(700);
   if(!(await ok))botNow('רגע, יש בעיה בחיבור לאינטרנט. התשובה שמורה אצלך בטלפון, ותעלה כשהחיבור יחזור.');
   busy=false;
   const n=Q.findIndex((z,j)=>j>x.i&&!answered(z));
@@ -370,7 +375,7 @@ function find(re){return Q.find(x=>re.test(x.o.q))}
 function txt(x,max){if(!x)return '';let a=(A[x.k]||'').trim().split('\n')[0];if(!a&&voicesOf(x.k).length)return 'ענית בהקלטה';return a.length>max?a.slice(0,max).replace(/\s+\S*$/,'')+'...':a}
 function qv(x){return x?fmtQ(x.o,A[x.k+'x']):''}
 function profile(){
-  const words=find(/שלוש מילים/),why=find(/למה לקוח יבחר/),d90=find(/בעוד 90 יום/),hrs=find(/שעות בשבוע/),cl=find(/160/),chairs=find(/הכיסאות/),fear=find(/לחוץ מהפתיחה/);
+  const words=find(/שלוש מילים/),why=find(/יבחר/),d90=find(/בעוד 90 יום/),hrs=find(/שעות בשבוע/),cl=find(/160/),chairs=find(/הכיסאות/),fear=find(/לחוץ מהפתיחה/);
   const stats=[[qv(hrs).replace(' שעות',''),'שעות בשבוע'],[qv(cl).replace(' לקוחות',''),'לקוחות איתך'],[({'רק אני':'1','אני ועוד ספר':'2','2 עד 3 ספרים':'3-4','יותר מזה':'5+'})[qv(chairs)]||'','כיסאות'],[qv(fear),'רמת לחץ']].filter(s=>s[0]);
   const lines=[[txt(why,110),'למה אצלך'],[txt(d90,110),'בעוד 90 יום']].filter(l=>l[0]);
   add('<div class="ch"><img src="../meet/logo.png" alt=""><span>הפרופיל העסקי</span></div><h4>'+esc(NAME)+'</h4><div class="w">'+esc(txt(words,90)||'ספר שבונה משהו משלו')+'</div>'+
@@ -407,7 +412,7 @@ async function boot(){
   for(const x of Q){
     if(!answered(x))break;
     if(x.si!==lastSi){stageIn(x.si,true);lastSi=x.si}
-    botNow(x.o.q,true);userBubble(x);botNow(reaction(x));
+    botNow(x.o.q,true);userBubble(x);like(x);
   }
   const nxt=Q.findIndex(x=>!answered(x));
   if(submitted){
